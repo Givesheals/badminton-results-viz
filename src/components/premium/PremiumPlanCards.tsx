@@ -77,21 +77,21 @@ function PlanCard({
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-bold text-ink-900">{title}</span>
-          <span className="mt-1 block text-xs text-ink-500">{planBilledAsLine(plan)}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="text-xs text-ink-500">{planBilledAsLine(plan)}</span>
+            {plan === 'yearly' ? (
+              <span className="inline-flex rounded-full bg-[#e5f6ea] px-2 py-0.5 text-xs font-semibold text-[#1c7c45]">
+                Save {PREMIUM_YEARLY_SAVINGS_PERCENT}%
+              </span>
+            ) : null}
+          </span>
         </span>
       </span>
-      <span className="flex shrink-0 items-start gap-2">
-        <span className="text-right leading-tight">
-          <span className="block text-base font-bold text-ink-900">
-            {formatPriceGbp(planPricePerMonthGbp(plan))}
-          </span>
-          <span className="mt-0.5 block text-xs text-ink-500">/month</span>
+      <span className="shrink-0 text-right leading-tight">
+        <span className="block text-base font-bold text-ink-900">
+          {formatPriceGbp(planPricePerMonthGbp(plan))}
         </span>
-        {plan === 'yearly' ? (
-          <span className="mt-0.5 inline-flex rounded-full bg-[#e5f6ea] px-2 py-0.5 text-xs font-semibold text-[#1c7c45]">
-            Save {PREMIUM_YEARLY_SAVINGS_PERCENT}%
-          </span>
-        ) : null}
+        <span className="mt-0.5 block text-xs text-ink-500">/month</span>
       </span>
     </label>
   )
