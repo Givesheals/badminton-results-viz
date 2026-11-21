@@ -25,3 +25,26 @@ export function planBillingDescription(plan: PremiumPlan): string {
   }
   return `${formatPriceGbp(PREMIUM_YEARLY_PRICE_GBP)}/year`
 }
+
+/** Yearly price spread over 12 months, rounded to the nearest penny. */
+export function yearlyPricePerMonthGbp(): number {
+  return Math.round((PREMIUM_YEARLY_PRICE_GBP / 12) * 100) / 100
+}
+
+/** The amount shown as the main price. Always a per-month figure. */
+export function planPricePerMonthGbp(plan: PremiumPlan): number {
+  return plan === 'monthly' ? PREMIUM_MONTHLY_PRICE_GBP : yearlyPricePerMonthGbp()
+}
+
+/** How the chosen plan is actually charged, shown under the plan name. */
+export function planBilledAsLine(plan: PremiumPlan): string {
+  if (plan === 'monthly') {
+    return `${formatPriceGbp(PREMIUM_MONTHLY_PRICE_GBP)} billed monthly`
+  }
+  return `${formatPriceGbp(PREMIUM_YEARLY_PRICE_GBP)} billed annually`
+}
+
+/** Share of twelve monthly payments saved by paying yearly, rounded to the nearest percent. */
+export const PREMIUM_YEARLY_SAVINGS_PERCENT = Math.round(
+  (PREMIUM_YEARLY_SAVINGS_GBP / (PREMIUM_MONTHLY_PRICE_GBP * 12)) * 100,
+)

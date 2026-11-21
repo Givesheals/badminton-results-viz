@@ -1,17 +1,10 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { usePremium } from '../../context/PremiumContext'
-import {
-  formatPriceGbp,
-  planBillingDescription,
-  planLabel,
-  PREMIUM_MONTHLY_PRICE_GBP,
-  PREMIUM_YEARLY_PRICE_GBP,
-  PREMIUM_YEARLY_SAVINGS_GBP,
-  type PremiumPlan,
-} from '../../lib/premiumPricing'
+import { planBillingDescription, planLabel, type PremiumPlan } from '../../lib/premiumPricing'
 import type { StoredPremiumState } from '../../lib/premiumStorage'
 import { legalPageHref } from '../../lib/legalPages'
+import { PremiumPlanCards } from './PremiumPlanCards'
 import { PREMIUM_PITCH_BENEFITS, PREMIUM_PITCH_TAGLINE } from './premiumPitch'
 
 type Props = {
@@ -615,58 +608,6 @@ function SubscribedPremiumTab({
   )
 }
 
-function PlanChoice({
-  plan,
-  selected,
-  onSelect,
-  title,
-  price,
-  hint,
-}: {
-  plan: PremiumPlan
-  selected: PremiumPlan
-  onSelect: (plan: PremiumPlan) => void
-  title: string
-  price: string
-  hint?: string
-}) {
-  const active = selected === plan
-  return (
-    <label
-      className={`flex h-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-3.5 py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-badminfo-link/40 ${
-        active
-          ? 'border-badminfo-link bg-[#faf4ff]'
-          : 'border-[#e3e3e6] bg-white hover:border-[#cdced6]'
-      }`}
-    >
-      <input
-        type="radio"
-        name="premium-settings-plan"
-        checked={active}
-        onChange={() => onSelect(plan)}
-        className="sr-only"
-      />
-      <span className="flex min-w-0 items-center gap-3">
-        <span
-          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-            active ? 'border-badminfo-link' : 'border-[#c8c8cc]'
-          }`}
-          aria-hidden
-        >
-          {active ? <span className="h-2 w-2 rounded-full bg-badminfo-link" /> : null}
-        </span>
-        <span className="min-w-0">
-          <span className="block text-sm font-bold text-ink-900">{title}</span>
-          {hint ? (
-            <span className="mt-0.5 block text-xs font-semibold text-[#198754]">{hint}</span>
-          ) : null}
-        </span>
-      </span>
-      <span className="shrink-0 text-sm font-semibold text-ink-900">{price}</span>
-    </label>
-  )
-}
-
 function UnsubscribedPremiumTab({
   onSignUpPremium,
 }: {
@@ -686,26 +627,9 @@ function UnsubscribedPremiumTab({
             <StatusPill label="Inactive" tone="idle" />
           </div>
 
-          <fieldset className="mt-3">
-            <legend className="sr-only">Choose a plan</legend>
-            <div className="grid grid-cols-1 gap-2.5">
-              <PlanChoice
-                plan="yearly"
-                selected={plan}
-                onSelect={setPlan}
-                title="Yearly"
-                hint={`Save ${formatPriceGbp(PREMIUM_YEARLY_SAVINGS_GBP)}/yr`}
-                price={`${formatPriceGbp(PREMIUM_YEARLY_PRICE_GBP)}/yr`}
-              />
-              <PlanChoice
-                plan="monthly"
-                selected={plan}
-                onSelect={setPlan}
-                title="Monthly"
-                price={`${formatPriceGbp(PREMIUM_MONTHLY_PRICE_GBP)}/mo`}
-              />
-            </div>
-          </fieldset>
+          <div className="mt-3">
+            <PremiumPlanCards name="premium-settings-plan" value={plan} onChange={setPlan} />
+          </div>
 
           <button
             type="button"
