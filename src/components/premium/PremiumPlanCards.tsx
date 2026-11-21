@@ -53,10 +53,10 @@ function PlanCard({
 }) {
   return (
     <label
-      className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border-2 px-3.5 py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-badminfo-link/40 sm:px-4 ${
+      className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-3 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-badminfo-link/40 sm:px-4 ${
         selected
-          ? 'border-badminfo-link bg-[#f7f4fb]'
-          : 'border-[#e6e6ea] bg-[#f4f4f6] hover:border-[#d4d4d8]'
+          ? 'border border-badminfo-link bg-[#f7f4fb] ring-1 ring-badminfo-link'
+          : 'border border-[#e3e3e6] bg-white hover:border-[#cdced6]'
       }`}
     >
       <input
@@ -68,8 +68,8 @@ function PlanCard({
       />
       <span className="flex min-w-0 items-start gap-3">
         <span
-          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-            selected ? 'border-2 border-badminfo-link bg-white' : 'bg-[#b7b7bd]'
+          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border bg-white ${
+            selected ? 'border-badminfo-link' : 'border-[#c8c8cc]'
           }`}
           aria-hidden
         >
@@ -77,19 +77,21 @@ function PlanCard({
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-bold text-ink-900">{title}</span>
-          {plan === 'yearly' ? (
-            <span className="mt-1.5 inline-flex rounded-full bg-[#e5f6ea] px-2 py-0.5 text-xs font-semibold text-[#1c7c45]">
-              Save {PREMIUM_YEARLY_SAVINGS_PERCENT}%
-            </span>
-          ) : null}
           <span className="mt-1 block text-xs text-ink-500">{planBilledAsLine(plan)}</span>
         </span>
       </span>
-      <span className="shrink-0 text-right leading-tight">
-        <span className="block text-base font-bold text-ink-900">
-          {formatPriceGbp(planPricePerMonthGbp(plan))}
+      <span className="flex shrink-0 items-start gap-2">
+        <span className="text-right leading-tight">
+          <span className="block text-base font-bold text-ink-900">
+            {formatPriceGbp(planPricePerMonthGbp(plan))}
+          </span>
+          <span className="mt-0.5 block text-xs text-ink-500">/month</span>
         </span>
-        <span className="mt-0.5 block text-xs text-ink-400">/month</span>
+        {plan === 'yearly' ? (
+          <span className="mt-0.5 inline-flex rounded-full bg-[#e5f6ea] px-2 py-0.5 text-xs font-semibold text-[#1c7c45]">
+            Save {PREMIUM_YEARLY_SAVINGS_PERCENT}%
+          </span>
+        ) : null}
       </span>
     </label>
   )
