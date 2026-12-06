@@ -38,7 +38,7 @@ export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   notes: {
     title: 'Record a note',
     coach: `First, let's record a note on ${TOUR_STORY.noteTarget} ahead of the next time you play them. The note is ready - tap Save.`,
-    continueLabel: 'Save note',
+    continueLabel: 'Continue',
   },
   companion: {
     title: 'Draw companion',
@@ -47,7 +47,7 @@ export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   },
   recap: {
     title: 'Tournament recap',
-    coach: 'The weekend is over. This recap is the story of it - tap Chemistry increased to open the People stats behind that callout.',
+    coach: 'The weekend is over. This recap is the story of it. Tap Chemistry increased, then continue.',
     continueLabel: 'Continue',
   },
   people: {

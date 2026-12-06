@@ -20,9 +20,9 @@ const WEEKEND_WIN_RATES = [42, 48, 51, 47, 55, 50, 58, 50]
 
 const CLAIMED_THROUGH = 'quarter-final'
 
-export function TourStatsStep() {
+export function TourStatsStep({ onActivity }: { onActivity: () => void }) {
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" onClick={onActivity}>
       <TourTabChrome active="Stats" />
 
       <section className="overflow-hidden rounded-2xl card-frame bg-ink-50/80 shadow-sm">

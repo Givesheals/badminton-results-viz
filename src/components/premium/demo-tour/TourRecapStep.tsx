@@ -80,7 +80,7 @@ export function TourRecapStep({ onOpenChemistry }: Props) {
             Your chemistry with {TOUR_STORY.partner} increased
           </p>
           <p className="mt-0.5 text-xs leading-snug text-ink-600">
-            +18% at this event · overall +4% to +9%. Tap to open People.
+            +18% at this event · overall +4% to +9%.
           </p>
         </button>
 

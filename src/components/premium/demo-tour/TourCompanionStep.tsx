@@ -9,19 +9,22 @@ import { DrawScoutCard } from '../../notes/DrawScoutCard'
 
 type Props = {
   note: SavedTourNote
+  onActivity: () => void
 }
 
-export function TourCompanionStep({ note }: Props) {
+export function TourCompanionStep({ note, onActivity }: Props) {
   const allNotes = useMemo(() => [buildTourCompanionNote(note)], [note])
 
   return (
-    <DrawScoutCard
-      playerName={TOUR_VIEWING_PLAYER}
-      allNotes={allNotes}
-      allMatches={[]}
-      forcedVisible
-      initialCompetitionSlug={cambridgeTournamentPage.drawCompanionSlug}
-      initialPlayerName={TOUR_VIEWING_PLAYER}
-    />
+    <div onClick={onActivity}>
+      <DrawScoutCard
+        playerName={TOUR_VIEWING_PLAYER}
+        allNotes={allNotes}
+        allMatches={[]}
+        forcedVisible
+        initialCompetitionSlug={cambridgeTournamentPage.drawCompanionSlug}
+        initialPlayerName={TOUR_VIEWING_PLAYER}
+      />
+    </div>
   )
 }

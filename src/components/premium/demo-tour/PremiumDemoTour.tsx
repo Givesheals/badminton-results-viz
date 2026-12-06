@@ -32,11 +32,17 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
   const titleId = useId()
   const [step, setStep] = useState<TourStepId>('notes')
   const [note, setNote] = useState<SavedTourNote>(DEFAULT_NOTE)
+  const [stepDone, setStepDone] = useState<Partial<Record<TourStepId, boolean>>>({})
+
+  function markStepDone(id: TourStepId = step) {
+    setStepDone((current) => (current[id] ? current : { ...current, [id]: true }))
+  }
 
   useEffect(() => {
     if (!open) return
     setStep('notes')
     setNote(DEFAULT_NOTE)
+    setStepDone({})
   }, [open])
 
   useEffect(() => {
@@ -65,6 +71,18 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
     scrollRef.current?.scrollTo({ top: 0 })
   }, [step])
 
+  useEffect(() => {
+    const pane = scrollRef.current
+    if (!pane || !open) return
+    if (step !== 'companion' && step !== 'people' && step !== 'stats') return
+
+    function onScroll() {
+      if ((pane?.scrollTop ?? 0) > 24) markStepDone(step)
+    }
+    pane.addEventListener('scroll', onScroll, { passive: true })
+    return () => pane.removeEventListener('scroll', onScroll)
+  }, [open, step])
+
   if (!open) return null
 
   function goNext() {
@@ -78,14 +96,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
   }
 
   function handlePrimary() {
-    if (step === 'notes') {
-      setNote({
-        body: note.body.trim() || TOUR_NOTE_BODY,
-        tags: note.tags.length > 0 ? note.tags : [...TOUR_NOTE_TAGS],
-      })
-      setStep('companion')
-      return
-    }
+    if (!stepDone[step]) return
     if (step === 'stats') {
       onClose()
       onSubscribe()
@@ -106,7 +117,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
       <TourCoachDock
         step={step}
         titleId={titleId}
-        hidePrimary={step === 'recap'}
+        primaryDisabled={!stepDone[step]}
         onPrimary={handlePrimary}
         onBack={goBack}
         onSkip={onClose}
@@ -121,14 +132,20 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
               onChange={setNote}
               onSave={(saved) => {
                 setNote(saved)
-                setStep('companion')
+                markStepDone('notes')
               }}
             />
           )}
-          {step === 'companion' && <TourCompanionStep note={note} />}
-          {step === 'recap' && <TourRecapStep onOpenChemistry={() => setStep('people')} />}
-          {step === 'people' && <TourPeopleStep />}
-          {step === 'stats' && <TourStatsStep />}
+          {step === 'companion' && (
+            <TourCompanionStep note={note} onActivity={() => markStepDone('companion')} />
+          )}
+          {step === 'recap' && (
+            <TourRecapStep onOpenChemistry={() => markStepDone('recap')} />
+          )}
+          {step === 'people' && (
+            <TourPeopleStep onActivity={() => markStepDone('people')} />
+          )}
+          {step === 'stats' && <TourStatsStep onActivity={() => markStepDone('stats')} />}
         </div>
       </div>
     </div>,

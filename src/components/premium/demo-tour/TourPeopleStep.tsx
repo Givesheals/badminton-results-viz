@@ -53,9 +53,9 @@ const NEMESES = [
   { rank: 4, name: 'Callum Reed', meetings: 4, wins: 1, losses: 3, lossPercent: 75 },
 ] as const
 
-export function TourPeopleStep() {
+export function TourPeopleStep({ onActivity }: { onActivity: () => void }) {
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" onClick={onActivity}>
       <TourTabChrome active="People" />
 
       <div className="space-y-3">
