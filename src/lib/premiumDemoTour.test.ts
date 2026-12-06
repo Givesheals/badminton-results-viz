@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildTourNemesisRow,
   buildTourRecap,
   buildTourRecapMatches,
   nextTourStep,
   previousTourStep,
+  TOUR_LATER_NOTES,
   TOUR_LATER_OPPONENTS,
+  TOUR_NEMESIS_RANK,
   TOUR_STORY,
   TOUR_STEP_META,
   TOUR_STEPS,
@@ -51,12 +54,16 @@ describe('premiumDemoTour', () => {
   it('sets tour coach copy for notes, companion, and recap', () => {
     expect(TOUR_STEP_META.notes.coach).toContain('just played')
     expect(TOUR_STEP_META.notes.coach).toContain(TOUR_STORY.noteTarget)
+    expect(TOUR_STEP_META.notes.coach).toContain('"Save"')
     expect(TOUR_STEP_META.companion.coach).toContain('next tournament')
-    expect(TOUR_STEP_META.companion.coach).toContain('View notes')
+    expect(TOUR_STEP_META.companion.coach).toContain('"View notes"')
     expect(TOUR_STEP_META.companion.coachAfter).toBeDefined()
-    expect(TOUR_STEP_META.companion.coachAfter).toContain('See who you could meet')
+    expect(TOUR_STEP_META.companion.coachAfter).toContain('"See who you could meet"')
     expect(TOUR_STEP_META.recap.coach.startsWith('The tournament is now finished.')).toBe(true)
     expect(TOUR_STEP_META.recap.coach).toContain('"A new nemesis"')
+    expect(TOUR_STEP_META.people.coach).toContain('Partner chemistry')
+    expect(TOUR_STEP_META.stats.coach).toContain('"No thanks"')
+    expect(TOUR_STEP_META.stats.coach).toContain('"Subscribe to Premium"')
   })
 
   it('lists only semi-finals and final later opponents, with lopsided semi-final odds', () => {
@@ -66,6 +73,18 @@ describe('premiumDemoTour', () => {
     ])
     const semis = TOUR_LATER_OPPONENTS.filter((item) => item.roundLabel === 'Semi-finals')
     expect(semis.map((item) => item.probability)).toEqual([0.72, 0.28])
+    const namesByRound = TOUR_LATER_OPPONENTS.reduce<Record<string, string[]>>((acc, item) => {
+      const name = item.opponentSide[0]?.name ?? ''
+      acc[item.roundLabel] = [...(acc[item.roundLabel] ?? []), name]
+      return acc
+    }, {})
+    expect(namesByRound['Semi-finals']).toContain('James Chen')
+    expect(namesByRound['Final']).toContain('Callum Reed')
+    expect(namesByRound['Final']).not.toContain('James Chen')
+    expect(TOUR_LATER_NOTES['James Chen']?.body.length).toBeGreaterThan(0)
+    expect(TOUR_LATER_NOTES['Callum Reed']?.body.length).toBeGreaterThan(0)
+    expect(buildTourNemesisRow().opponentName).toBe(TOUR_STORY.qfLoss)
+    expect(TOUR_NEMESIS_RANK).toBe(3)
   })
 
   it('produces a recap for that Open Singles weekend', () => {

@@ -3,6 +3,11 @@ import { useDataset } from '../../../context/DatasetContext'
 import { DashboardNavigationProvider } from '../../../context/DashboardNavigationContext'
 import { buildFilterOptions } from '../../../lib/filterMatches'
 import { normalizeDataset } from '../../../lib/matchHistory'
+import {
+  buildTourNemesisMatches,
+  buildTourNemesisRow,
+  TOUR_NEMESIS_RANK,
+} from '../../../lib/premiumDemoTour'
 import { BestWinsSection } from '../../charts/BestWinsSection'
 import { OpponentMatchupsSection } from '../../charts/OpponentMatchupsSection'
 import { PartnerChemistrySection } from '../../charts/PartnerChemistrySection'
@@ -42,7 +47,15 @@ export function TourPeopleStep({ onActivity }: { onActivity: () => void }) {
 
         <div className="space-y-6">
           <TabSubgroupHeading>Who I play against</TabSubgroupHeading>
-          <OpponentMatchupsSection {...sectionProps} />
+          <OpponentMatchupsSection
+            {...sectionProps}
+            pinnedNemesis={{
+              row: buildTourNemesisRow(),
+              rank: TOUR_NEMESIS_RANK,
+              extraMatches: buildTourNemesisMatches(),
+              highlightLabel: 'New',
+            }}
+          />
           <BestWinsSection allMatches={allMatches} />
         </div>
 

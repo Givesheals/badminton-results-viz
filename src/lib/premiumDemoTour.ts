@@ -1,6 +1,7 @@
 import type { NormalizedMatch } from '../types/matchHistory'
 import type { DrawScoutLaterOpponent } from './drawScout'
 import type { DrawPlayer } from './drawTypes'
+import type { OpponentH2HRow } from './opponentMatchups'
 import type { OpponentNote } from './opponentNotes'
 import { getPrototypeDrawWeekend } from './drawScoutPreviewData'
 import { computeTournamentRecaps, type TournamentRecap } from './tournamentRecap'
@@ -56,7 +57,7 @@ export const TOUR_LATER_OPPONENTS: DrawScoutLaterOpponent[] = [
     probability: 0.28,
   },
   {
-    opponentSide: [tourDrawPlayer('James Chen', 575)],
+    opponentSide: [tourDrawPlayer('Felix Grant', 525)],
     disciplineCode: 'OS',
     roundLabel: 'Final',
     probability: 0.58,
@@ -68,6 +69,17 @@ export const TOUR_LATER_OPPONENTS: DrawScoutLaterOpponent[] = [
     probability: 0.42,
   },
 ]
+
+export const TOUR_LATER_NOTES: Record<string, SavedTourNote> = {
+  'James Chen': {
+    body: 'Holds serve well. Attack the backhand early.',
+    tags: ['High serve', 'Slow to the net'],
+  },
+  'Callum Reed': {
+    body: 'Rushes the net after a lift. Keep it tight to the body.',
+    tags: ['Smash at forehand'],
+  },
+}
 
 export const TOUR_STEPS = ['notes', 'companion', 'recap', 'people', 'stats'] as const
 
@@ -84,14 +96,14 @@ export type TourCoachCopy = {
 export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   notes: {
     title: 'Record a note',
-    coach: `Imagine you have just played ${TOUR_STORY.noteTarget}. Add a note so you have a tactical edge from the start next time. Change the text or tags if you like, or tap Save as it is.`,
+    coach: `Imagine you have just played ${TOUR_STORY.noteTarget}. Add a note so you have a tactical edge from the start next time. Change the text or tags if you like, or tap "Save" as it is.`,
     continueLabel: 'Continue',
   },
   companion: {
     title: 'Draw companion',
-    coach: `Now you are at the next tournament, and you have ${TOUR_STORY.noteTarget} in the next game. Open View notes in Draw companion to see what you wrote last time.`,
+    coach: `Now you are at the next tournament, and you have ${TOUR_STORY.noteTarget} in the next game. Open "View notes" in Draw companion to see what you wrote last time.`,
     coachAfter:
-      'You can also see the probabilities for later rounds. Open See who you could meet, then look at the Semi-finals and Final.',
+      'You can also see the probabilities for later rounds. Open "See who you could meet", then look at the Semi-finals and Final.',
     continueLabel: 'Continue',
   },
   recap: {
@@ -101,12 +113,12 @@ export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   },
   people: {
     title: 'People',
-    coach: 'This is the People tab. Nemeses and partners live here. Have a look, then continue.',
+    coach: `${TOUR_STORY.qfLoss} is now on your Nemeses list. Partner chemistry shows you which partners you're over (or under) performing with.`,
     continueLabel: 'Continue',
   },
   stats: {
     title: 'Stats',
-    coach: 'This is the Stats tab: the career picture behind that weekend. Subscribe if you want this for your results, or tap No thanks to close.',
+    coach: 'This is the Stats tab: the career picture behind that weekend. Tap "Subscribe to Premium" if you want this for your results, or "No thanks" to close.',
     continueLabel: 'Subscribe to Premium',
   },
 }
@@ -261,4 +273,72 @@ export function buildTourRecap(): TournamentRecap {
       ...recap.eventSummaries,
     ],
   }
+}
+
+export const TOUR_NEMESIS_RANK = 3
+
+export function buildTourNemesisRow(): OpponentH2HRow {
+  return {
+    opponentName: TOUR_STORY.qfLoss,
+    wins: 1,
+    losses: 4,
+    games: 5,
+    lossPercent: 80,
+    ratedUpsetWins: 0,
+    avgRatingGap: null,
+    avgLossRatingGap: 8,
+    nemesisScore: 3.2,
+  }
+}
+
+/** Extra H2H so expanding Harry Quinn on People shows a short record. */
+export function buildTourNemesisMatches(): NormalizedMatch[] {
+  return [
+    tourMatch({
+      competitionName: 'Norfolk Senior Bronze May 2025',
+      date: '2025-05-10',
+      discipline: 'OS',
+      opponents: TOUR_STORY.qfLoss,
+      outcome: 'loss',
+      scoreSummary: '18-21, 16-21',
+      raw: { Round: 'Group' },
+    }),
+    tourMatch({
+      competitionName: 'Suffolk Senior Bronze November 2025',
+      date: '2025-11-08',
+      discipline: 'OS',
+      opponents: TOUR_STORY.qfLoss,
+      outcome: 'loss',
+      scoreSummary: '19-21, 17-21',
+      raw: { Round: 'Quarter-final' },
+    }),
+    tourMatch({
+      competitionName: 'Essex Senior Bronze January 2026',
+      date: '2026-01-17',
+      discipline: 'OS',
+      opponents: TOUR_STORY.qfLoss,
+      outcome: 'win',
+      scoreSummary: '21-18, 21-16',
+      raw: { Round: 'Group' },
+    }),
+    tourMatch({
+      competitionName: 'Hertfordshire Senior Bronze March 2026',
+      date: '2026-03-14',
+      discipline: 'OS',
+      opponents: TOUR_STORY.qfLoss,
+      outcome: 'loss',
+      scoreSummary: '21-19, 18-21, 18-21',
+      raw: { Round: 'Semi-final' },
+    }),
+    tourMatch({
+      competitionName: TOUR_COMPETITION_NAME,
+      date: getPrototypeDrawWeekend().endDate,
+      discipline: 'OS',
+      opponents: TOUR_STORY.qfLoss,
+      outcome: 'loss',
+      scoreSummary: '19-21, 21-18, 19-21',
+      playerRating: 575,
+      raw: { Round: 'Quarter-final', 'Player Rating': 575, 'Tournament Category': 'Bronze' },
+    }),
+  ]
 }
