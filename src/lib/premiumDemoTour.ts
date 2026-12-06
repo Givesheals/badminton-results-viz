@@ -1,4 +1,6 @@
 import type { NormalizedMatch } from '../types/matchHistory'
+import type { DrawScoutLaterOpponent } from './drawScout'
+import type { DrawPlayer } from './drawTypes'
 import type { OpponentNote } from './opponentNotes'
 import { getPrototypeDrawWeekend } from './drawScoutPreviewData'
 import { computeTournamentRecaps, type TournamentRecap } from './tournamentRecap'
@@ -31,6 +33,42 @@ export const TOUR_COMPETITION_NAME = 'Cambridgeshire Senior Bronze July 2026'
 
 export const TOUR_NEMESIS_CALLOUT_ID = 'tour-nemesis'
 
+function tourDrawPlayer(name: string, rating: number): DrawPlayer {
+  return {
+    name,
+    url: `https://badminfo.com/player?name=${encodeURIComponent(name)}`,
+    rating,
+  }
+}
+
+/** Semi-finals and Final only. Semi-finals are lopsided (72 / 28). */
+export const TOUR_LATER_OPPONENTS: DrawScoutLaterOpponent[] = [
+  {
+    opponentSide: [tourDrawPlayer('Felix Grant', 525)],
+    disciplineCode: 'OS',
+    roundLabel: 'Semi-finals',
+    probability: 0.72,
+  },
+  {
+    opponentSide: [tourDrawPlayer('James Chen', 575)],
+    disciplineCode: 'OS',
+    roundLabel: 'Semi-finals',
+    probability: 0.28,
+  },
+  {
+    opponentSide: [tourDrawPlayer('James Chen', 575)],
+    disciplineCode: 'OS',
+    roundLabel: 'Final',
+    probability: 0.58,
+  },
+  {
+    opponentSide: [tourDrawPlayer('Callum Reed', 548)],
+    disciplineCode: 'OS',
+    roundLabel: 'Final',
+    probability: 0.42,
+  },
+]
+
 export const TOUR_STEPS = ['notes', 'companion', 'recap', 'people', 'stats'] as const
 
 export type TourStepId = (typeof TOUR_STEPS)[number]
@@ -39,22 +77,26 @@ export type TourCoachCopy = {
   title: string
   coach: string
   continueLabel: string
+  /** Companion: shown after they open View notes. */
+  coachAfter?: string
 }
 
 export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   notes: {
     title: 'Record a note',
-    coach: `First, let's record a note on ${TOUR_STORY.noteTarget}. Change the text or tags if you like, or tap Save as it is.`,
+    coach: `Imagine you have just played ${TOUR_STORY.noteTarget}. Add a note so you have a tactical edge from the start next time. Change the text or tags if you like, or tap Save as it is.`,
     continueLabel: 'Continue',
   },
   companion: {
     title: 'Draw companion',
-    coach: `This is your next game: ${TOUR_STORY.noteTarget}, the player you just noted. Open See who you could meet, then continue.`,
+    coach: `Now you are at the next tournament, and you have ${TOUR_STORY.noteTarget} in the next game. Open View notes in Draw companion to see what you wrote last time.`,
+    coachAfter:
+      'You can also see the probabilities for later rounds. Open See who you could meet, then look at the Semi-finals and Final.',
     continueLabel: 'Continue',
   },
   recap: {
     title: 'Tournament recap',
-    coach: `Two group wins, then a quarter-final loss in Open Singles. Tap A new nemesis to open People.`,
+    coach: `The tournament is now finished. Two group wins, then a quarter-final loss in Open Singles. Tap "A new nemesis" to open People.`,
     continueLabel: 'Continue',
   },
   people: {
