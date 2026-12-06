@@ -32,15 +32,15 @@ function chemistryRow(
 
 const CHEMISTRY_ROWS: PartnerChemistryRow[] = [
   chemistryRow(TOUR_STORY.partner, 9, 18, 11),
-  chemistryRow('Jordan Hale', 4.2, 12, 7),
-  chemistryRow('Avery Shah', 1.1, 9, 5),
-  chemistryRow('Riley Chen', -2.4, 8, 3),
-  chemistryRow('Drew Kim', -5.8, 6, 2),
+  chemistryRow('Sara Moore', 4.2, 12, 7),
+  chemistryRow('Murray Wright', 1.1, 9, 5),
+  chemistryRow('Alisha Johnson', -2.4, 8, 3),
+  chemistryRow('Corinna Wong', -5.8, 6, 2),
 ]
 
 const NEMESES = [
-  { rank: 1, name: 'Alex Rivera', meetings: 6, wins: 1, losses: 5, lossPercent: 83 },
-  { rank: 2, name: 'Casey Moon', meetings: 5, wins: 1, losses: 4, lossPercent: 80 },
+  { rank: 1, name: 'James Chen', meetings: 6, wins: 1, losses: 5, lossPercent: 83 },
+  { rank: 2, name: 'Dan Martyres', meetings: 5, wins: 1, losses: 4, lossPercent: 80 },
   {
     rank: 3,
     name: TOUR_STORY.qfLoss,
@@ -50,7 +50,7 @@ const NEMESES = [
     lossPercent: 75,
     isNew: true,
   },
-  { rank: 4, name: 'Ellis Ward', meetings: 4, wins: 1, losses: 3, lossPercent: 75 },
+  { rank: 4, name: 'Callum Reed', meetings: 4, wins: 1, losses: 3, lossPercent: 75 },
 ] as const
 
 export function TourPeopleStep() {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextTourStep, TOUR_STEPS, tourStepNumber } from './premiumDemoTour'
+import { nextTourStep, previousTourStep, TOUR_STEPS, tourStepNumber } from './premiumDemoTour'
 
 describe('premiumDemoTour', () => {
   it('walks notes through stats then ends', () => {
@@ -9,6 +9,14 @@ describe('premiumDemoTour', () => {
     expect(nextTourStep('recap')).toBe('people')
     expect(nextTourStep('people')).toBe('stats')
     expect(nextTourStep('stats')).toBeNull()
+  })
+
+  it('walks back from stats to notes then stops', () => {
+    expect(previousTourStep('stats')).toBe('people')
+    expect(previousTourStep('people')).toBe('recap')
+    expect(previousTourStep('recap')).toBe('companion')
+    expect(previousTourStep('companion')).toBe('notes')
+    expect(previousTourStep('notes')).toBeNull()
   })
 
   it('numbers steps from 1', () => {

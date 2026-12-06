@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { DisciplineChip } from '../../discipline/DisciplineChip'
 import { OpponentStyleNoteSection } from '../../notes/NoteTagPicker'
 import {
@@ -10,55 +9,42 @@ import {
 } from '../../../lib/premiumDemoTour'
 
 type Props = {
+  note: SavedTourNote
+  onChange: (note: SavedTourNote) => void
   onSave: (note: SavedTourNote) => void
 }
 
-export function TourNotesStep({ onSave }: Props) {
-  const [body, setBody] = useState(TOUR_NOTE_BODY)
-  const [selectedCustom, setSelectedCustom] = useState<string[]>([...TOUR_NOTE_TAGS])
+export function TourNotesStep({ note, onChange, onSave }: Props) {
+  function commit(next: SavedTourNote) {
+    const tags = next.tags.length > 0 ? next.tags : [...TOUR_NOTE_TAGS]
+    const text = next.body.trim() || TOUR_NOTE_BODY
+    return { body: text, tags }
+  }
 
   function handleSave() {
-    const tags = selectedCustom.length > 0 ? selectedCustom : [...TOUR_NOTE_TAGS]
-    const text = body.trim() || TOUR_NOTE_BODY
-    onSave({ body: text, tags })
+    onSave(commit(note))
   }
 
   return (
     <div className="card-frame flex flex-col overflow-hidden bg-white">
       <div className="border-b border-ink-100 px-4 py-3">
         <p className="text-sm font-semibold text-ink-900">About {TOUR_STORY.noteTarget}</p>
-        <p className="mt-0.5 text-xs text-ink-500">Men's Doubles · County Gold</p>
+        <p className="mt-0.5 text-xs text-ink-500">Open Singles · Cambridgeshire Senior Bronze</p>
       </div>
 
       <div className="space-y-3 px-4 py-3">
-        <div
-          className="flex w-full gap-1 rounded-lg border border-ink-200 bg-ink-50 p-1"
-          role="tablist"
-          aria-label="Note target"
-        >
-          <span className="min-w-0 flex-1 rounded-md bg-white px-1.5 py-1.5 text-center text-xs font-medium leading-snug text-ink-900 shadow-sm">
-            {TOUR_STORY.noteTarget}
-          </span>
-          <span className="min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-center text-xs font-medium leading-snug text-ink-600">
-            Partner's opponent
-          </span>
-          <span className="min-w-0 flex-1 rounded-md px-1.5 py-1.5 text-center text-xs font-medium leading-snug text-ink-600">
-            The pair
-          </span>
-        </div>
-
         <OpponentStyleNoteSection
-          body={body}
-          onBodyChange={setBody}
+          body={note.body}
+          onBodyChange={(body) => onChange({ ...note, body })}
           selected={[]}
           onSelectedChange={() => {}}
-          selectedCustom={selectedCustom}
-          onSelectedCustomChange={setSelectedCustom}
+          selectedCustom={note.tags}
+          onSelectedCustomChange={(tags) => onChange({ ...note, tags })}
           playerName={null}
           showCreateTag={false}
         />
 
-        {!selectedCustom.includes(TOUR_NOTE_EXTRA_TAG) && (
+        {!note.tags.includes(TOUR_NOTE_EXTRA_TAG) && (
           <p className="text-xs text-ink-500">
             Extra tags are there if you want them. You do not need to add any.
           </p>
@@ -66,7 +52,7 @@ export function TourNotesStep({ onSave }: Props) {
 
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ink-500">
           <span>Applies to:</span>
-          <DisciplineChip code="MD" />
+          <DisciplineChip code="OS" />
         </div>
       </div>
 

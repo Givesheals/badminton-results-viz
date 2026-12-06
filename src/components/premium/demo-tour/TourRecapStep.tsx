@@ -15,16 +15,16 @@ const CELEBRATIONS: RecapCelebrations = {
   jointThirds: [],
   milestones: [
     {
-      id: 'tour-pb-md',
+      id: 'tour-pb-od',
       variant: 'personal_best',
-      discipline: 'MD',
-      disciplineLabel: "Men's Doubles",
-      tournamentCategoryLabel: 'Gold',
+      discipline: 'OD',
+      disciplineLabel: 'Open Doubles',
+      tournamentCategoryLabel: 'Bronze',
       competitionAgeLabel: 'Seniors',
       stage: 'quarter-final',
       stageLabel: 'Quarter-final',
       title: 'Personal best: Quarter-final',
-      detail: 'Your deepest Senior Gold Men\'s Doubles run.',
+      detail: 'Your deepest Senior Bronze Open Doubles run.',
     },
   ],
   seniorCountyDebut: null,
@@ -41,7 +41,7 @@ const UPSET_CARD: RecapSummaryCardData = {
   id: 'tour-upset',
   icon: '😮',
   label: 'Big upset!',
-  detail: `You beat ${TOUR_STORY.boxWin} despite about a 22% chance going in.`,
+  detail: `You beat ${TOUR_STORY.doublesUpset} despite about a 22% chance going in.`,
 }
 
 export function TourRecapStep({ onOpenChemistry }: Props) {
@@ -53,10 +53,12 @@ export function TourRecapStep({ onOpenChemistry }: Props) {
         </p>
         <div className="mt-2 flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h3 className="text-xl font-semibold text-ink-900">County Gold</h3>
+            <h3 className="text-xl font-semibold text-ink-900">
+              Cambridgeshire Senior Bronze
+            </h3>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              <TournamentCategoryChip label="Gold" />
-              <span className="text-sm text-ink-600">15 Aug 2026</span>
+              <TournamentCategoryChip label="Bronze" />
+              <span className="text-sm text-ink-600">26 Jul 2026</span>
             </div>
           </div>
           <div className="shrink-0 rounded-xl bg-white/80 px-3 py-2 text-center shadow-sm ring-1 ring-ink-100">
@@ -88,15 +90,15 @@ export function TourRecapStep({ onOpenChemistry }: Props) {
         </div>
 
         <div>
-          <h4 className="text-sm font-medium text-ink-900">Men's Doubles</h4>
+          <h4 className="text-sm font-medium text-ink-900">Open Doubles</h4>
           <p className="mt-0.5 text-xs text-ink-500">with {TOUR_STORY.partner} · Quarter-final</p>
           <ul className="mt-2 space-y-2">
             <li className="flex items-start justify-between gap-3 rounded-lg border border-ink-100 px-3 py-2">
               <div>
                 <p className="text-sm text-ink-900">
-                  vs {TOUR_STORY.boxWin} & Alex Rivera
+                  vs {TOUR_STORY.doublesUpset} & {TOUR_STORY.doublesUpsetPartner}
                 </p>
-                <p className="text-xs text-ink-500">Box · 21-18, 19-21, 21-16</p>
+                <p className="text-xs text-ink-500">Group · 21-16, 21-19</p>
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <span className="text-xs font-semibold text-gain-700">Win</span>
@@ -112,7 +114,7 @@ export function TourRecapStep({ onOpenChemistry }: Props) {
             <li className="flex items-start justify-between gap-3 rounded-lg border border-ink-100 px-3 py-2">
               <div>
                 <p className="text-sm text-ink-900">
-                  vs {TOUR_STORY.qfLoss} & Casey Moon
+                  vs {TOUR_STORY.qfLoss} & {TOUR_STORY.qfLossPartner}
                 </p>
                 <p className="text-xs text-ink-500">Quarter-final · 21-19, 18-21, 19-21</p>
               </div>
