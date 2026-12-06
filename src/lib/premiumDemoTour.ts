@@ -30,47 +30,34 @@ export type TourStepId = (typeof TOUR_STEPS)[number]
 
 export type TourCoachCopy = {
   title: string
-  when: string
-  showing: string
-  action: string
+  coach: string
   continueLabel: string
 }
 
 export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   notes: {
     title: 'Record a note',
-    when: 'After a match',
-    showing: `A note on ${TOUR_STORY.noteTarget}, ready to save.`,
-    action: 'Tap Save. We will bring this back the next time you draw him.',
+    coach: `First, let's record a note on ${TOUR_STORY.noteTarget} ahead of the next time you play them. The note is ready - tap Save.`,
     continueLabel: 'Save note',
   },
   companion: {
     title: 'Draw companion',
-    when: 'Mid-tournament, between games',
-    showing:
-      'Your live draw: played games, who is up next, notes, and who you could meet later.',
-    action: `Find ${TOUR_STORY.noteTarget} under Next, and the busy strip on ${TOUR_STORY.busy}'s card. Then continue.`,
+    coach: "We're mid-tournament. This is Draw companion: who you have played, who is up next, your notes, and who you could meet later.",
     continueLabel: 'Continue',
   },
   recap: {
     title: 'Tournament recap',
-    when: 'After the weekend',
-    showing: 'Your recap for this event: the run, the story, and the callouts.',
-    action: 'Tap Chemistry increased to open the People stats behind that callout.',
+    coach: 'The weekend is over. This recap is the story of it - tap Chemistry increased to open the People stats behind that callout.',
     continueLabel: 'Continue',
   },
   people: {
     title: 'People',
-    when: 'After the weekend',
-    showing: `The People tab. ${TOUR_STORY.partner} is the chemistry callout; ${TOUR_STORY.qfLoss} is the new nemesis.`,
-    action: 'Scroll around (this is sample data, not yours), then continue.',
+    coach: 'This is the People tab. Have a scroll (this is sample data, not yours), then continue.',
     continueLabel: 'Continue',
   },
   stats: {
     title: 'Stats',
-    when: 'Looking back over your career',
-    showing: 'The Stats tab: totals, how results trend, and category milestones.',
-    action: 'Have a look, then subscribe or skip.',
+    coach: 'This is the Stats tab: the career picture behind that weekend. Have a look, then subscribe or skip.',
     continueLabel: 'Subscribe to Premium',
   },
 }
