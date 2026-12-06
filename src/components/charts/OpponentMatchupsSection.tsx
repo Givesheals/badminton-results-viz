@@ -80,16 +80,25 @@ const ROW_STYLES: Record<
   },
 }
 
+type PinnedNemesis = {
+  row: OpponentH2HRow
+  rank: number
+  extraMatches?: NormalizedMatch[]
+  highlightLabel?: string
+}
+
 type Props = {
   allMatches: NormalizedMatch[]
   filterOptions: FilterOptions
   importedAt: string | undefined
+  pinnedNemesis?: PinnedNemesis
 }
 
 export function OpponentMatchupsSection({
   allMatches,
   filterOptions,
   importedAt,
+  pinnedNemesis,
 }: Props) {
   const fields = ['time', 'discipline'] as const
   const [filters, setFilters] = useState<MatchFilters>(DEFAULT_MATCH_FILTERS)
@@ -119,8 +128,24 @@ export function OpponentMatchupsSection({
     limitOptions.push(maxListLength)
   }
 
-  const nemesisRows = matchups.nemeses.slice(0, limit)
+  const nemesisRows = useMemo(() => {
+    const sliced = matchups.nemeses.slice(0, limit)
+    if (pinnedNemesis == null) return sliced
+    const without = sliced.filter(
+      (row) => row.opponentName !== pinnedNemesis.row.opponentName,
+    )
+    const insertAt = Math.max(0, Math.min(pinnedNemesis.rank - 1, without.length))
+    return [
+      ...without.slice(0, insertAt),
+      pinnedNemesis.row,
+      ...without.slice(insertAt),
+    ].slice(0, limit)
+  }, [limit, matchups.nemeses, pinnedNemesis])
   const scalpRows = matchups.scalps.slice(0, limit)
+  const nemesisMatches =
+    pinnedNemesis?.extraMatches != null
+      ? [...matches, ...pinnedNemesis.extraMatches]
+      : matches
   const activeCount =
     countActiveSectionFilters(filters, [...fields]) +
     (limit !== DEFAULT_LIMIT ? 1 : 0) +
@@ -218,7 +243,9 @@ export function OpponentMatchupsSection({
               info={nemesesInfo}
               rows={nemesisRows}
               kind="nemesis"
-              matches={matches}
+              matches={nemesisMatches}
+              highlightedOpponentName={pinnedNemesis?.row.opponentName}
+              highlightLabel={pinnedNemesis?.highlightLabel}
               ratingProximity={nemesisRatingProximity}
               onRatingProximityChange={setNemesisRatingProximity}
               emptyMessage={
@@ -259,6 +286,8 @@ type PanelProps = {
   onMinWinsChange?: (value: number) => void
   ratingProximity?: boolean
   onRatingProximityChange?: (value: boolean) => void
+  highlightedOpponentName?: string
+  highlightLabel?: string
 }
 
 function shareFilenameForPanel(title: string): string {
@@ -277,6 +306,8 @@ function MatchupPanel({
   onMinWinsChange,
   ratingProximity,
   onRatingProximityChange,
+  highlightedOpponentName,
+  highlightLabel,
 }: PanelProps) {
   const panel = PANEL_STYLES[kind]
   const showScalpControl =
@@ -375,6 +406,8 @@ function MatchupPanel({
                 rank={index + 1}
                 matches={matches}
                 shareMode={isSharing}
+                highlighted={row.opponentName === highlightedOpponentName}
+                highlightLabel={highlightLabel}
               />
             ))}
           </ol>
@@ -390,12 +423,16 @@ function MatchupRowItem({
   rank,
   matches,
   shareMode = false,
+  highlighted = false,
+  highlightLabel,
 }: {
   row: OpponentH2HRow
   kind: MatchupKind
   rank: number
   matches: NormalizedMatch[]
   shareMode?: boolean
+  highlighted?: boolean
+  highlightLabel?: string
 }) {
   const [open, setOpen] = useState(false)
   const isOpen = shareMode ? false : open
@@ -408,7 +445,13 @@ function MatchupRowItem({
   )
 
   return (
-    <li className={styles.row}>
+    <li
+      className={
+        highlighted
+          ? `${styles.row} animate-tour-target-glow`
+          : styles.row
+      }
+    >
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -422,8 +465,15 @@ function MatchupRowItem({
           {rank}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium text-ink-900" title={row.opponentName}>
-            {row.opponentName}
+          <p className="flex min-w-0 items-center gap-1.5 font-medium text-ink-900">
+            <span className="truncate" title={row.opponentName}>
+              {row.opponentName}
+            </span>
+            {highlighted && highlightLabel != null ? (
+              <span className="inline-flex shrink-0 items-center rounded-full bg-loss-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-loss-700">
+                {highlightLabel}
+              </span>
+            ) : null}
           </p>
           <p className="text-xs text-ink-600">
             {kind === 'nemesis' ? (
