@@ -15,8 +15,11 @@ import {
   filterLaterOpponentsForDisciplineDraw,
   formatCompetitionPickerLabel,
   formatCrossDisciplineBusyBanner,
+  deepestCertainRoundLabel,
   formatDrawRoundSectionHeading,
   formatLaterOpponentProbability,
+  formatLaterRoundsAfterLine,
+  formatRoundSectionName,
   formatMatchupIntelTeaser,
   formatOpponentPathStatusLine,
   formatResultsLastUpdatedLine,
@@ -199,10 +202,10 @@ function ViewNotesChip({ label }: { label: string }) {
   )
 }
 
-function ChevronIcon({ open }: { open: boolean }) {
+function ChevronIcon({ open, className = 'h-4 w-4' }: { open: boolean; className?: string }) {
   return (
     <svg
-      className={`h-4 w-4 shrink-0 text-ink-500 transition ${open ? 'rotate-180' : ''}`}
+      className={`${className} shrink-0 text-ink-500 transition ${open ? 'rotate-180' : ''}`}
       viewBox="0 0 20 20"
       fill="currentColor"
       aria-hidden
@@ -725,6 +728,9 @@ function ScoutMatchupBlock({
 
 const PROBABLE_NEXT_INITIAL_VISIBLE = 2
 
+const SHOW_MORE_BUTTON_CLASS =
+  'mt-2 w-fit rounded-sm border border-brand-600 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 transition hover:border-brand-800 hover:text-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200'
+
 function probableToLaterOpponent(
   probable: DrawProbableOpponent,
   disciplineCode: string,
@@ -766,8 +772,7 @@ function ProbableNextMatchupBlock({
   const probable = matchup.probableOpponents ?? []
   const visible = showAll ? probable : probable.slice(0, PROBABLE_NEXT_INITIAL_VISIBLE)
   const hiddenCount = probable.length - visible.length
-  const showMoreButtonClass =
-    'mt-2 w-fit rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200'
+  const showMoreButtonClass = SHOW_MORE_BUTTON_CLASS
 
   // Full-width matchup cards on a shared tinted ground — groups the section without
   // nesting cards inside another card shell. Round header (“Next · …”) lives above.
@@ -1062,7 +1067,7 @@ function LaterOpponentBlock({
   if (variant === 'embedded') {
     return (
       <div
-        className={`overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-ink-900/5 ${
+        className={`overflow-hidden rounded-xl border border-ink-100 bg-white shadow-sm ${
           teaser != null ? 'transition hover:bg-ink-50/80' : ''
         }`}
       >
@@ -1083,7 +1088,7 @@ function LaterOpponentBlock({
               teaser != null ? 'pointer-events-none' : ''
             }`}
           >
-            <span className="w-10 shrink-0 pt-0.5 text-sm font-bold tabular-nums text-brand-700">
+            <span className="inline-flex shrink-0 items-center rounded-md bg-brand-50 px-2 py-1 text-xs font-bold tabular-nums text-brand-800">
               {probabilityLabel}
             </span>
             <div className="min-w-0 flex-1">
@@ -1153,62 +1158,43 @@ function LaterOpponentRoundGroup({
   matchHistoryEnabled?: boolean
   competitionStatus?: DrawCompetitionStatus | null
 }) {
-  const [open, setOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const visibleOpponents = showAll
     ? group.opponents
     : group.opponents.slice(0, LATER_OPPONENTS_INITIAL_VISIBLE)
   const hiddenCount = group.opponents.length - visibleOpponents.length
-  const disciplineStyle = getDisciplineStyle(disciplineCode)
+  const showMoreButtonClass = SHOW_MORE_BUTTON_CLASS
 
   return (
-    <div
-      className={`overflow-hidden rounded-xl border-l-4 ${disciplineStyle.borderClass} ${disciplineStyle.panelBgClass}`}
-    >
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition hover:bg-black/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-200"
-        aria-expanded={open}
-      >
-        <h5 className="text-sm font-semibold text-ink-900">{group.roundLabel}</h5>
-        <ChevronIcon open={open} />
-      </button>
-      {open && (
-        <div className="space-y-2 px-2 pb-2">
-          {visibleOpponents.map((opponent) => (
-            <LaterOpponentBlock
-              key={laterOpponentKey(opponent)}
-              opponent={opponent}
-              displayNotes={displayNotes}
-              displayMatches={displayMatches}
-              playerName={playerName}
-              matchByKey={matchByKey}
-              disciplineCode={disciplineCode}
-              viewingOwnDraw={viewingOwnDraw}
-              matchHistoryEnabled={matchHistoryEnabled}
-              competitionStatus={competitionStatus}
-            />
-          ))}
-          {hiddenCount > 0 && !showAll && (
-            <button
-              type="button"
-              onClick={() => setShowAll(true)}
-              className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
-            >
-              Show more
-            </button>
-          )}
-          {showAll && group.opponents.length > LATER_OPPONENTS_INITIAL_VISIBLE && (
-            <button
-              type="button"
-              onClick={() => setShowAll(false)}
-              className="rounded-lg border border-brand-200 bg-white px-3 py-1.5 text-sm font-medium text-brand-700 shadow-sm transition hover:border-brand-300 hover:bg-brand-50/60 hover:text-brand-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
-            >
-              Show less
-            </button>
-          )}
-        </div>
+    <div>
+      <h5 className="mb-1.5 text-sm font-semibold tracking-tight text-ink-900">
+        {formatRoundSectionName(group.roundLabel)}
+      </h5>
+      <div className="space-y-2">
+        {visibleOpponents.map((opponent) => (
+          <LaterOpponentBlock
+            key={laterOpponentKey(opponent)}
+            opponent={opponent}
+            displayNotes={displayNotes}
+            displayMatches={displayMatches}
+            playerName={playerName}
+            matchByKey={matchByKey}
+            disciplineCode={disciplineCode}
+            viewingOwnDraw={viewingOwnDraw}
+            matchHistoryEnabled={matchHistoryEnabled}
+            competitionStatus={competitionStatus}
+          />
+        ))}
+      </div>
+      {hiddenCount > 0 && !showAll && (
+        <button type="button" onClick={() => setShowAll(true)} className={showMoreButtonClass}>
+          Show more
+        </button>
+      )}
+      {showAll && group.opponents.length > LATER_OPPONENTS_INITIAL_VISIBLE && (
+        <button type="button" onClick={() => setShowAll(false)} className={showMoreButtonClass}>
+          Show less
+        </button>
       )}
     </div>
   )
@@ -1222,7 +1208,7 @@ function DisciplineLaterSection({
   playerName,
   matchByKey,
   viewingOwnDraw,
-  viewedPlayerName,
+  certainRoundLabel,
   matchHistoryEnabled = true,
   competitionStatus,
 }: {
@@ -1233,7 +1219,8 @@ function DisciplineLaterSection({
   playerName: string
   matchByKey: Map<string, NormalizedMatch>
   viewingOwnDraw: boolean
-  viewedPlayerName: string
+  /** Deepest round whose opponent is already known. */
+  certainRoundLabel: string | null
   matchHistoryEnabled?: boolean
   competitionStatus?: DrawCompetitionStatus | null
 }) {
@@ -1245,44 +1232,48 @@ function DisciplineLaterSection({
 
   if (roundGroups.length === 0) return null
 
-  const firstName = viewedPlayerName.split(' ')[0] ?? viewedPlayerName
-  const title = viewingOwnDraw ? 'You may also meet' : `${firstName} may also meet`
-  const helper = viewingOwnDraw
-    ? 'Possible knockout opponents in this event, most likely first.'
-    : `Possible knockout opponents for ${firstName} in this event, most likely first.`
-
+  const disciplineStyle = getDisciplineStyle(disciplineCode)
+  const afterLine =
+    certainRoundLabel != null
+      ? formatLaterRoundsAfterLine(certainRoundLabel)
+      : 'Possible opponents in later rounds'
   return (
-    <div className="mt-3">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between gap-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-200"
-        aria-expanded={open}
-      >
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold text-ink-900">{title}</span>
-          <span className="mt-0.5 block text-xs font-normal text-ink-500">{helper}</span>
-        </span>
-        <ChevronIcon open={open} />
-      </button>
-      {open && (
-        <div className="mt-2 space-y-2">
-          {roundGroups.map((group) => (
-            <LaterOpponentRoundGroup
-              key={group.roundLabel}
-              group={group}
-              displayNotes={displayNotes}
-              displayMatches={displayMatches}
-              playerName={playerName}
-              matchByKey={matchByKey}
-              disciplineCode={disciplineCode}
-              viewingOwnDraw={viewingOwnDraw}
-              matchHistoryEnabled={matchHistoryEnabled}
-              competitionStatus={competitionStatus}
-            />
-          ))}
+    <div className="mt-4 first:mt-3">
+      <p className="mb-1.5 text-sm font-semibold tracking-tight text-ink-900">Later rounds</p>
+      <div className="overflow-hidden rounded-xl border border-ink-100 bg-white shadow-sm">
+        <div className={`rounded-r border-l-4 ${disciplineStyle.borderClass}`}>
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className="flex w-full items-center justify-between gap-3 px-3 py-3 text-left transition hover:bg-ink-50/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-200"
+            aria-expanded={open}
+          >
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-ink-900">See who you could meet</span>
+              <span className="mt-0.5 block text-xs font-normal text-ink-500">{afterLine}</span>
+            </span>
+            <ChevronIcon open={open} className="h-5 w-5" />
+          </button>
+          {open && (
+            <div className="space-y-4 border-t border-ink-100 px-3 py-3">
+              {roundGroups.map((group) => (
+                <LaterOpponentRoundGroup
+                  key={group.roundLabel}
+                  group={group}
+                  displayNotes={displayNotes}
+                  displayMatches={displayMatches}
+                  playerName={playerName}
+                  matchByKey={matchByKey}
+                  disciplineCode={disciplineCode}
+                  viewingOwnDraw={viewingOwnDraw}
+                  matchHistoryEnabled={matchHistoryEnabled}
+                  competitionStatus={competitionStatus}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   )
 }
@@ -1371,7 +1362,7 @@ function DisciplineBlock({
             playerName={playerName}
             matchByKey={matchByKey}
             viewingOwnDraw={viewingOwnDraw}
-            viewedPlayerName={viewedPlayerName}
+            certainRoundLabel={deepestCertainRoundLabel(group.matchups)}
             matchHistoryEnabled={matchHistoryEnabled}
             competitionStatus={competitionStatus}
           />

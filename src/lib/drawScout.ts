@@ -423,6 +423,30 @@ export function formatRoundSectionName(roundLabel: string): string {
 }
 
 /**
+ * Supporting line under “Later rounds”: the deepest round whose opponent is
+ * already known. “Group G” → “After the group stages”.
+ */
+export function formatLaterRoundsAfterLine(roundLabel: string): string {
+  const name = formatRoundSectionName(roundLabel)
+  const phrase = name.charAt(0).toLowerCase() + name.slice(1)
+  return `After the ${phrase}`
+}
+
+/** Last round in fixture order where the opponent is already known. */
+export function deepestCertainRoundLabel(
+  matchups: readonly Pick<DrawMatchup, 'roundLabel' | 'result' | 'opponentPending' | 'opponentSide'>[],
+): string | null {
+  let certain: string | null = null
+  for (const matchup of matchups) {
+    const opponentKnown =
+      matchup.result != null ||
+      (!matchup.opponentPending && matchup.opponentSide.length > 0)
+    if (opponentKnown) certain = matchup.roundLabel
+  }
+  return certain
+}
+
+/**
  * Copy for round headers: always Played/Next plus the round, so the list
  * still makes sense without looking back at the discipline chip.
  */
@@ -855,6 +879,8 @@ export function formatMatchupIntelTeaser(
 }
 
 export function getLaterOpponentRoundRank(opponent: Pick<DrawScoutLaterOpponent, 'roundLabel'>): number {
+  // “Final” parses as a semi-final on the progression ladder. In a draw it is the round after the semis.
+  if (isFinalRoundLabel(opponent.roundLabel)) return STAGE_RANK['runner-up']
   const stage = parseRoundToStage(opponent.roundLabel)
   return stage != null ? STAGE_RANK[stage] : Number.MAX_SAFE_INTEGER
 }

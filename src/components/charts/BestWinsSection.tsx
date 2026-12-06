@@ -11,6 +11,8 @@ import {
   formatUpsetWinChanceDisplay,
 } from '../../lib/ratingWinChance'
 import { getDisciplineStyle } from '../../lib/disciplineStyle'
+import { getMatchGames } from '../../lib/matchScores'
+import { getOpponentTeamMembers } from '../../lib/matchTeams'
 import { matchesForDisciplineFamily } from '../../lib/partnerTournamentHistory'
 import {
   competitionAgeLabelFromMatch,
@@ -34,6 +36,10 @@ const DEFAULT_LIMIT = 5
 
 const FILTER_SELECT_CLASS =
   'min-w-[4.5rem] appearance-none rounded-lg border border-ink-200 bg-white py-2 pl-3 pr-8 text-sm text-ink-900 shadow-sm outline-none focus:border-brand-400 focus:ring-2 focus:ring-brand-100'
+
+/** Same purple underline as player names on the tournament recap. */
+const BADMINFO_LINK_CLASS =
+  'text-badminfo-link underline decoration-badminfo-link underline-offset-2'
 
 type BestWinsDisciplineFilter = 'all' | 'singles' | 'doubles' | 'mixed'
 
@@ -253,72 +259,143 @@ function BestWinRowItem({
   const stageLabel = formatMatchStageLabel(getMatchRound(row.match))
   const competitionAgeLabel = competitionAgeLabelFromMatch(row.match)
   const categoryChip = getTournamentCategoryChipStyle(row.match.tournamentCategoryLabel)
-  const disciplineRowSpan = partner ? 'row-span-3' : 'row-span-2'
+  const opponentNames = opponentDisplayNames(row.match)
+  const competitionName = row.match.competitionName.trim()
+  const showCompetition = competitionName !== '' && competitionName !== '—'
 
   return (
     <li
-      className={`grid grid-cols-[auto_1fr] gap-x-2 gap-y-1 rounded-r border-l-4 py-1.5 pl-2 pr-1 sm:grid-cols-[auto_1fr_auto] sm:gap-y-0.5 ${style.borderClass} ${style.rowBgClass}`}
+      className={`grid grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 rounded-r border-l-4 py-1.5 pl-2 pr-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-y-0.5 ${style.borderClass} ${style.rowBgClass}`}
     >
-      <DisciplineChip
-        code={row.match.discipline}
-        className={`${disciplineRowSpan} self-start sm:self-center`}
-      />
+      <DisciplineChip code={row.match.discipline} className="self-center" />
       <div className="min-w-0">
         <p
-          className="break-words font-medium leading-snug text-ink-900 sm:truncate"
+          className="break-words font-medium leading-snug sm:truncate"
           title={row.match.opponents}
         >
-          {row.match.opponents}
+          {opponentNames.map((name, index) => (
+            <span key={`${name}-${index}`}>
+              {index > 0 && <span className="font-normal text-ink-400"> & </span>}
+              <span className={BADMINFO_LINK_CLASS}>{name}</span>
+            </span>
+          ))}
         </p>
         {partner && (
           <p
             className="break-words text-xs leading-snug text-ink-600 sm:truncate"
             title={`Partner: ${partner}`}
           >
-            with {partner}
+            with <span className={`${BADMINFO_LINK_CLASS} font-medium`}>{partner}</span>
           </p>
         )}
       </div>
       <BestWinMetric
         row={row}
         metricKind={metricKind}
-        className={`hidden shrink-0 sm:block ${metricKind === 'upset' ? 'sm:self-center' : 'sm:self-start'}`}
+        className={`hidden shrink-0 sm:block ${
+          metricKind === 'upset' ? 'self-center' : 'self-start'
+        }`}
       />
-      <div className="col-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-0.5 sm:contents">
-        <p
-          className="col-span-2 flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug"
-          title={compactMetaTitle(row.match, stageLabel)}
-        >
-          {categoryChip != null && (
-            <TournamentCategoryChip label={row.match.tournamentCategoryLabel} />
-          )}
-          {competitionAgeLabel != null && (
-            <>
-              {categoryChip != null && <MetaDot />}
-              <span className="font-medium text-ink-600">{competitionAgeLabel}</span>
-            </>
-          )}
-          {stageLabel != null && (
-            <>
-              {(categoryChip != null || competitionAgeLabel != null) && <MetaDot />}
-              <span className="font-medium text-ink-600">{stageLabel}</span>
-            </>
-          )}
-          {(categoryChip != null || stageLabel != null || competitionAgeLabel != null) && (
-            <MetaDot />
-          )}
-          <span className="text-ink-500">{formatShortDate(row.match.date)}</span>
-          {row.match.scoreSummary && (
-            <>
+      <div className="col-start-2 min-w-0">
+        <div className="flex min-w-0 items-center justify-between gap-x-2 gap-y-0.5">
+          <p
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs leading-snug"
+            title={compactMetaTitle(row.match, stageLabel)}
+          >
+            {categoryChip != null && (
+              <TournamentCategoryChip label={row.match.tournamentCategoryLabel} />
+            )}
+            {competitionAgeLabel != null && (
+              <>
+                {categoryChip != null && <MetaDot />}
+                <span className="font-medium text-ink-600">{competitionAgeLabel}</span>
+              </>
+            )}
+            {stageLabel != null && (
+              <>
+                {(categoryChip != null || competitionAgeLabel != null) && <MetaDot />}
+                <span className="font-medium text-ink-600">{stageLabel}</span>
+              </>
+            )}
+            {(categoryChip != null || stageLabel != null || competitionAgeLabel != null) && (
               <MetaDot />
-              <span className="break-words text-ink-500">{row.match.scoreSummary}</span>
-            </>
-          )}
-        </p>
-        <BestWinMetric row={row} metricKind={metricKind} className="shrink-0 sm:hidden" />
+            )}
+            <span className="text-ink-500">{formatShortDate(row.match.date)}</span>
+          </p>
+          <BestWinMetric row={row} metricKind={metricKind} className="shrink-0 sm:hidden" />
+        </div>
+        {showCompetition && (
+          <p className={`mt-0.5 break-words text-xs font-medium leading-snug ${BADMINFO_LINK_CLASS}`}>
+            {competitionName}
+          </p>
+        )}
+        <BestWinScoreLine match={row.match} />
       </div>
     </li>
   )
+}
+
+function opponentDisplayNames(match: NormalizedMatch): string[] {
+  const members = getOpponentTeamMembers(match)
+  if (members.length > 0) return members.map((member) => member.name)
+  const parts = match.opponents
+    .split(/\s*&\s*/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+  return parts.length > 0 ? parts : [match.opponents]
+}
+
+type GameScore = { player: number; opponent: number }
+
+function BestWinScoreLine({ match }: { match: NormalizedMatch }) {
+  const games = displayGameScores(match)
+  if (games.length > 0) {
+    return (
+      <p className="mt-0.5 break-words text-xs tabular-nums leading-snug text-ink-700">
+        {games.map((game, index) => (
+          <span key={`${game.player}-${game.opponent}-${index}`}>
+            {index > 0 ? ', ' : null}
+            <span className={game.player > game.opponent ? 'font-bold' : undefined}>
+              {game.player}
+            </span>
+            <span className="text-ink-400">-</span>
+            <span className={game.opponent > game.player ? 'font-bold' : undefined}>
+              {game.opponent}
+            </span>
+          </span>
+        ))}
+      </p>
+    )
+  }
+
+  const summary = match.scoreSummary.trim()
+  if (!summary || summary === '—') return null
+  return <p className="mt-0.5 break-words text-xs leading-snug text-ink-600">{summary}</p>
+}
+
+function displayGameScores(match: NormalizedMatch): GameScore[] {
+  const games = getMatchGames(match)
+  if (games.length > 0) {
+    return games.map((game) => ({ player: game.player, opponent: game.opponent }))
+  }
+  return parseScoreSummaryGames(match.scoreSummary)
+}
+
+/** Bold winners only when every part of the summary is a plain game score. */
+function parseScoreSummaryGames(summary: string): GameScore[] {
+  const parts = summary
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+  if (parts.length === 0) return []
+
+  const games: GameScore[] = []
+  for (const part of parts) {
+    const parsed = part.match(/^(\d+)\s*-\s*(\d+)$/)
+    if (!parsed) return []
+    games.push({ player: Number(parsed[1]), opponent: Number(parsed[2]) })
+  }
+  return games
 }
 
 function BestWinMetric({
