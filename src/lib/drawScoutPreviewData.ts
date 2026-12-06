@@ -541,7 +541,19 @@ export const drawScoutPreviewCompetitions: DrawScoutCompetition[] = [
           roundLabel: 'Semi-finals',
           probability: 0.45,
         },
-        // Doubles — QF promoted as probable (not listed here); SF only
+        {
+          opponentSide: [player('James Chen')],
+          disciplineCode: 'OS',
+          roundLabel: 'Final',
+          probability: 0.58,
+        },
+        {
+          opponentSide: [player('Callum Reed')],
+          disciplineCode: 'OS',
+          roundLabel: 'Final',
+          probability: 0.42,
+        },
+        // Doubles — QF is promoted as probable (not listed here). Semis always continue to a final.
         {
           opponentSide: [player('Daniel Hughes'), player('Morgan Taylor')],
           disciplineCode: 'OD',
@@ -553,6 +565,18 @@ export const drawScoutPreviewCompetitions: DrawScoutCompetition[] = [
           disciplineCode: 'OD',
           roundLabel: 'Semi-finals',
           probability: 0.45,
+        },
+        {
+          opponentSide: [player('Simon Gilhooly'), player('Paul Andrew Mayfield')],
+          disciplineCode: 'OD',
+          roundLabel: 'Final',
+          probability: 0.52,
+        },
+        {
+          opponentSide: [player('Oliver Brooks'), player('Sophie Lane')],
+          disciplineCode: 'OD',
+          roundLabel: 'Final',
+          probability: 0.48,
         },
         // Mixed — QF is definite in matchups; SF only here (intel mix for prototype)
         {
@@ -612,6 +636,18 @@ export const drawScoutPreviewCompetitions: DrawScoutCompetition[] = [
           roundLabel: 'Semi-finals',
           probability: 0.08,
         },
+        {
+          opponentSide: [player('Murray Wright'), player('Corinna Wong')],
+          disciplineCode: 'XD',
+          roundLabel: 'Final',
+          probability: 0.55,
+        },
+        {
+          opponentSide: [player('Helena Croft'), player('Marcus Bloom')],
+          disciplineCode: 'XD',
+          roundLabel: 'Final',
+          probability: 0.45,
+        },
       ],
       'Sara Moore': [
         {
@@ -640,6 +676,18 @@ export const drawScoutPreviewCompetitions: DrawScoutCompetition[] = [
           disciplineCode: 'XD',
           roundLabel: 'Semi-finals',
           probability: 0.45,
+        },
+        {
+          opponentSide: [player('Helena Croft'), player('Marcus Bloom')],
+          disciplineCode: 'XD',
+          roundLabel: 'Final',
+          probability: 0.6,
+        },
+        {
+          opponentSide: [player('Felix Grant'), player('Chloe Adams')],
+          disciplineCode: 'XD',
+          roundLabel: 'Final',
+          probability: 0.4,
         },
       ],
       'Martin Crossley': [

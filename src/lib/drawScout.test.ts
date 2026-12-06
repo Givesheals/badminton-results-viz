@@ -21,6 +21,8 @@ import {
   groupMatchupsByRound,
   groupLaterOpponentsByRound,
   formatDrawRoundSectionHeading,
+  deepestCertainRoundLabel,
+  formatLaterRoundsAfterLine,
   formatLiveFeedRoundPhrase,
   getDisciplineProgressStatus,
   getDrawRoundSectionRoles,
@@ -288,8 +290,43 @@ describe('drawScout', () => {
       (item) => item.disciplineCode === 'OD',
     )
     const grouped = groupLaterOpponentsByRound(opponents)
-    expect(grouped.map((group) => group.roundLabel)).toEqual(['Semi-finals'])
+    expect(grouped.map((group) => group.roundLabel)).toEqual(['Semi-finals', 'Final'])
     expect(grouped[0]!.opponents.map((item) => item.probability)).toEqual([0.55, 0.45])
+    expect(grouped[1]!.opponents.map((item) => item.probability)).toEqual([0.52, 0.48])
+  })
+
+  it('includes a final whenever a discipline has a semi-final', () => {
+    for (const opponents of Object.values(cambs.laterOpponentsByEntrant)) {
+      const roundsByDiscipline = new Map<string, Set<string>>()
+      for (const opponent of opponents) {
+        const rounds = roundsByDiscipline.get(opponent.disciplineCode) ?? new Set<string>()
+        rounds.add(opponent.roundLabel)
+        roundsByDiscipline.set(opponent.disciplineCode, rounds)
+      }
+      for (const [disciplineCode, rounds] of roundsByDiscipline) {
+        if (rounds.has('Semi-finals')) {
+          expect(rounds.has('Final'), disciplineCode).toBe(true)
+        }
+      }
+    }
+  })
+
+  it('lists the final after the semi-finals even when the final is more likely', () => {
+    const grouped = groupLaterOpponentsByRound([
+      {
+        opponentSide: [{ name: 'James Chen', url: '' }],
+        disciplineCode: 'OS',
+        roundLabel: 'Final',
+        probability: 0.9,
+      },
+      {
+        opponentSide: [{ name: 'Felix Grant', url: '' }],
+        disciplineCode: 'OS',
+        roundLabel: 'Semi-finals',
+        probability: 0.1,
+      },
+    ])
+    expect(grouped.map((group) => group.roundLabel)).toEqual(['Semi-finals', 'Final'])
   })
 
   it('aggregates intel counts across a later opponent pair', () => {
@@ -457,6 +494,32 @@ describe('drawScout', () => {
     expect(formatLiveFeedRoundPhrase('Semi-finals')).toBe('semi final')
     expect(formatLiveFeedRoundPhrase('Final')).toBe('final')
     expect(formatLiveFeedRoundPhrase('Round of 16')).toBe('round of 16')
+    expect(formatLaterRoundsAfterLine('Group B')).toBe('After the group stages')
+    expect(formatLaterRoundsAfterLine('Quarter-finals')).toBe('After the quarter-finals')
+    expect(formatLaterRoundsAfterLine('Semi-finals')).toBe('After the semi-finals')
+    expect(
+      deepestCertainRoundLabel([
+        {
+          roundLabel: 'Group G',
+          result: { outcome: 'win', scoreSummary: '21-19, 21-15' },
+          opponentSide: [{ name: 'A', url: '' }],
+        },
+        { roundLabel: 'Quarter-finals', opponentPending: true, opponentSide: [] },
+      ]),
+    ).toBe('Group G')
+    expect(
+      deepestCertainRoundLabel([
+        {
+          roundLabel: 'Group A',
+          result: { outcome: 'win', scoreSummary: '21-19, 21-15' },
+          opponentSide: [{ name: 'A', url: '' }],
+        },
+        {
+          roundLabel: 'Quarter-finals',
+          opponentSide: [{ name: 'B', url: '' }],
+        },
+      ]),
+    ).toBe('Quarter-finals')
   })
 
   it('derives discipline progress: still in groups, knockout next, lost, champion', () => {
