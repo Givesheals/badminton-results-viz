@@ -4,6 +4,7 @@ import { OpponentNotesProvider } from '../../../context/OpponentNotesContext'
 import {
   TOUR_NOTE_BODY,
   TOUR_NOTE_TAGS,
+  TOUR_STEP_META,
   TOUR_VIEWING_PLAYER,
   nextTourStep,
   previousTourStep,
@@ -35,6 +36,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
   const [step, setStep] = useState<TourStepId>('notes')
   const [note, setNote] = useState<SavedTourNote>(DEFAULT_NOTE)
   const [stepDone, setStepDone] = useState<Partial<Record<TourStepId, boolean>>>({})
+  const [companionPhase, setCompanionPhase] = useState<'notes' | 'later'>('notes')
 
   function markStepDone(id: TourStepId = step) {
     setStepDone((current) => (current[id] ? current : { ...current, [id]: true }))
@@ -45,6 +47,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
     setStep('notes')
     setNote(DEFAULT_NOTE)
     setStepDone({})
+    setCompanionPhase('notes')
   }, [open])
 
   useEffect(() => {
@@ -125,6 +128,11 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
         onBack={goBack}
         onSkip={onClose}
         canGoBack={previousTourStep(step) != null}
+        coachOverride={
+          step === 'companion' && companionPhase === 'later'
+            ? TOUR_STEP_META.companion.coachAfter
+            : undefined
+        }
       />
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
@@ -141,7 +149,11 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
             />
           )}
           {step === 'companion' && (
-            <TourCompanionStep note={note} onActivity={() => markStepDone('companion')} />
+            <TourCompanionStep
+              note={note}
+              onPhaseChange={setCompanionPhase}
+              onActivity={() => markStepDone('companion')}
+            />
           )}
           {step === 'recap' && (
             <TourRecapStep

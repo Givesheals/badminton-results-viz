@@ -14,6 +14,7 @@ type Props = {
   onBack: () => void
   onSkip: () => void
   canGoBack: boolean
+  coachOverride?: string
 }
 
 export function TourCoachDock({
@@ -25,9 +26,11 @@ export function TourCoachDock({
   onBack,
   onSkip,
   canGoBack,
+  coachOverride,
 }: Props) {
   const meta = TOUR_STEP_META[step]
   const current = tourStepNumber(step)
+  const coach = coachOverride ?? meta.coach
 
   return (
     <div className="shrink-0 border-b border-ink-200 bg-white px-4 py-2.5 sm:px-5">
@@ -40,7 +43,7 @@ export function TourCoachDock({
             <h1 id={titleId} className="sr-only">
               {meta.title}
             </h1>
-            <p className="mt-1 text-sm leading-snug text-ink-800">{meta.coach}</p>
+            <p className="mt-1 text-sm leading-snug text-ink-800">{coach}</p>
           </div>
           <button
             type="button"

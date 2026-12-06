@@ -9,7 +9,7 @@ type Props = {
 
 export function RecapSummaryCard({ card, highlighted = false, onActivate }: Props) {
   const ringClass = highlighted
-    ? 'ring-1 ring-ink-100/80 animate-tour-target-glow'
+    ? 'border border-ink-100/80 animate-tour-target-glow'
     : 'ring-1 ring-ink-100/80'
 
   const body = (

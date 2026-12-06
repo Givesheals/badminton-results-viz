@@ -4,7 +4,9 @@ import {
   buildTourRecapMatches,
   nextTourStep,
   previousTourStep,
+  TOUR_LATER_OPPONENTS,
   TOUR_STORY,
+  TOUR_STEP_META,
   TOUR_STEPS,
   tourStepNumber,
 } from './premiumDemoTour'
@@ -44,6 +46,26 @@ describe('premiumDemoTour', () => {
     const qf = weekend.find((match) => match.outcome === 'loss')
     expect(qf?.opponents).toBe(TOUR_STORY.qfLoss)
     expect(String(qf?.raw.Round)).toBe('Quarter-final')
+  })
+
+  it('sets tour coach copy for notes, companion, and recap', () => {
+    expect(TOUR_STEP_META.notes.coach).toContain('just played')
+    expect(TOUR_STEP_META.notes.coach).toContain(TOUR_STORY.noteTarget)
+    expect(TOUR_STEP_META.companion.coach).toContain('next tournament')
+    expect(TOUR_STEP_META.companion.coach).toContain('View notes')
+    expect(TOUR_STEP_META.companion.coachAfter).toBeDefined()
+    expect(TOUR_STEP_META.companion.coachAfter).toContain('See who you could meet')
+    expect(TOUR_STEP_META.recap.coach.startsWith('The tournament is now finished.')).toBe(true)
+    expect(TOUR_STEP_META.recap.coach).toContain('"A new nemesis"')
+  })
+
+  it('lists only semi-finals and final later opponents, with lopsided semi-final odds', () => {
+    expect([...new Set(TOUR_LATER_OPPONENTS.map((item) => item.roundLabel))]).toEqual([
+      'Semi-finals',
+      'Final',
+    ])
+    const semis = TOUR_LATER_OPPONENTS.filter((item) => item.roundLabel === 'Semi-finals')
+    expect(semis.map((item) => item.probability)).toEqual([0.72, 0.28])
   })
 
   it('produces a recap for that Open Singles weekend', () => {
