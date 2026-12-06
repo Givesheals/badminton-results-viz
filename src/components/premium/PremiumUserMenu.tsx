@@ -14,6 +14,7 @@ import { PremiumAnnouncementModal } from './PremiumAnnouncementModal'
 import { PremiumCrown } from './PremiumCrown'
 import { PremiumSignupFlow } from './PremiumSignupFlow'
 import { PremiumWelcomeModal } from './PremiumWelcomeModal'
+import { PremiumDemoTour } from './demo-tour/PremiumDemoTour'
 import { UserMenuDrawer } from './UserMenuDrawer'
 import { UserSettingsPage } from './UserSettingsPage'
 import { NotificationsPreview } from '../notifications/NotificationsPreview'
@@ -43,6 +44,7 @@ export function PremiumUserMenu({ playerName, onOpenAddNewData }: Props) {
   const [beRankingOpen, setBeRankingOpen] = useState(false)
   const [designAssetsOpen, setDesignAssetsOpen] = useState(false)
   const [announcementOpen, setAnnouncementOpen] = useState(false)
+  const [demoTourOpen, setDemoTourOpen] = useState(false)
   const [playerLabGateOpen, setPlayerLabGateOpen] = useState(false)
   const [welcomeSubscription, setWelcomeSubscription] = useState<StoredPremiumState | null>(null)
 
@@ -144,6 +146,16 @@ export function PremiumUserMenu({ playerName, onOpenAddNewData }: Props) {
           onOpenAddNewData()
         }}
         onOpenPremiumAnnouncement={() => setAnnouncementOpen(true)}
+        onOpenDemoTour={() => setDemoTourOpen(true)}
+      />
+
+      <PremiumDemoTour
+        open={demoTourOpen}
+        onClose={() => setDemoTourOpen(false)}
+        onSubscribe={() => {
+          setDemoTourOpen(false)
+          openSignup('yearly')
+        }}
       />
 
       <UserSettingsPage

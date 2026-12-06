@@ -21,6 +21,7 @@ type Props = {
   onOpenDesignAssets: () => void
   onOpenAddNewData: () => void
   onOpenPremiumAnnouncement: () => void
+  onOpenDemoTour: () => void
 }
 
 function MenuDivider({ className = '' }: { className?: string }) {
@@ -81,6 +82,7 @@ export function UserMenuDrawer({
   onOpenDesignAssets,
   onOpenAddNewData,
   onOpenPremiumAnnouncement,
+  onOpenDemoTour,
 }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
@@ -264,6 +266,18 @@ export function UserMenuDrawer({
                   className="text-left text-base font-medium text-[#5C3992] hover:text-[#4A2D78]"
                   onClick={() => {
                     onClose()
+                    onOpenDemoTour()
+                  }}
+                >
+                  Demo tour
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  className="text-left text-base font-medium text-[#5C3992] hover:text-[#4A2D78]"
+                  onClick={() => {
+                    onClose()
                     onOpenPremiumAnnouncement()
                   }}
                 >
@@ -429,6 +443,7 @@ export function LoginMenuPreview() {
         onOpenDesignAssets={noop}
         onOpenAddNewData={noop}
         onOpenPremiumAnnouncement={noop}
+        onOpenDemoTour={noop}
       />
     </div>
   )
