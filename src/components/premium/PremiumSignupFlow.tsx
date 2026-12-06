@@ -5,15 +5,10 @@ import { BetaBadge } from '../ui/BetaBadge'
 import { Modal } from '../ui/Modal'
 import { legalPageHref, PRIVACY_POLICY_URL } from '../../lib/legalPages'
 import { usePremium } from '../../context/PremiumContext'
-import {
-  formatPriceGbp,
-  PREMIUM_MONTHLY_PRICE_GBP,
-  PREMIUM_YEARLY_PRICE_GBP,
-  PREMIUM_YEARLY_SAVINGS_GBP,
-  type PremiumPlan,
-} from '../../lib/premiumPricing'
+import type { PremiumPlan } from '../../lib/premiumPricing'
 import type { StoredPremiumState } from '../../lib/premiumStorage'
 import { BePlayerSearch } from './BePlayerSearch'
+import { PremiumPlanCards } from './PremiumPlanCards'
 import { PremiumShowcaseCarousel } from './PremiumShowcaseCarousel'
 
 type Step = 'value' | 'details' | 'payment' | 'success'
@@ -316,59 +311,7 @@ export function PremiumSignupFlow({
                 Beta subscribers also get access to a private Discord for feedback.
               </p>
 
-              <fieldset>
-                <legend className="sr-only">Choose a plan</legend>
-                <div className="space-y-2">
-                  <label
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border-2 px-4 py-3 ${
-                      plan === 'yearly'
-                        ? 'border-brand-500 bg-brand-50'
-                        : 'border-ink-100 bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="plan"
-                        checked={plan === 'yearly'}
-                        onChange={() => setPlan('yearly')}
-                        className="text-brand-600"
-                      />
-                      <div>
-                        <p className="font-medium text-ink-900">Yearly</p>
-                        <p className="text-xs text-court-700">
-                          Save {formatPriceGbp(PREMIUM_YEARLY_SAVINGS_GBP)}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="font-semibold text-ink-900">
-                      {formatPriceGbp(PREMIUM_YEARLY_PRICE_GBP)}/yr
-                    </span>
-                  </label>
-
-                  <label
-                    className={`flex cursor-pointer items-center justify-between rounded-xl border-2 px-4 py-3 ${
-                      plan === 'monthly'
-                        ? 'border-brand-500 bg-brand-50'
-                        : 'border-ink-100 bg-white'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        name="plan"
-                        checked={plan === 'monthly'}
-                        onChange={() => setPlan('monthly')}
-                        className="text-brand-600"
-                      />
-                      <p className="font-medium text-ink-900">Monthly</p>
-                    </div>
-                    <span className="font-semibold text-ink-900">
-                      {formatPriceGbp(PREMIUM_MONTHLY_PRICE_GBP)}/mo
-                    </span>
-                  </label>
-                </div>
-              </fieldset>
+              <PremiumPlanCards name="premium-signup-plan" value={plan} onChange={setPlan} />
 
               <p className="text-xs text-ink-500">
                 Cancel anytime. Your Premium access will continue until the end of your current paid

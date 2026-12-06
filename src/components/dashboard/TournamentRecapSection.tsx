@@ -53,6 +53,10 @@ type Props = {
    * Off for premium showcase recordings so a real weekend is used.
    */
   includeFictionalFeatureRecap?: boolean
+  /** Skip compute and show these recaps (premium demo tour). */
+  recapsOverride?: TournamentRecap[]
+  highlightCalloutId?: string | null
+  onCalloutActivate?: (cardId: string) => void
 }
 
 function formatDateRange(from: string, to: string): string {
@@ -86,12 +90,16 @@ export function TournamentRecapSection({
   buildStage: buildStageProp = null,
   showBuildStagePicker = true,
   includeFictionalFeatureRecap = true,
+  recapsOverride,
+  highlightCalloutId = null,
+  onCalloutActivate,
 }: Props) {
   const recaps = useMemo(() => {
+    if (recapsOverride != null) return recapsOverride
     const computed = computeTournamentRecaps(allMatches).recaps
     if (!includeFictionalFeatureRecap || computed.length === 0) return computed
     return insertFictionalTournamentRecap(computed)
-  }, [allMatches, includeFictionalFeatureRecap])
+  }, [allMatches, includeFictionalFeatureRecap, recapsOverride])
 
   const [index, setIndex] = useState(() =>
     Math.min(Math.max(0, initialIndex), Math.max(0, recaps.length - 1)),
@@ -309,7 +317,13 @@ export function TournamentRecapSection({
               <div className={summaryBandClass}>
                 {recap.eventSummaries.map((card) => (
                   <div key={card.id} className={eventSummaryCardClass}>
-                    <RecapSummaryCard card={card} />
+                    <RecapSummaryCard
+                      card={card}
+                      highlighted={highlightCalloutId === card.id}
+                      onActivate={
+                        onCalloutActivate ? () => onCalloutActivate(card.id) : undefined
+                      }
+                    />
                   </div>
                 ))}
               </div>
@@ -332,6 +346,8 @@ export function TournamentRecapSection({
                       showDisciplineCallouts={features.showDisciplineCallouts}
                       showMatchHighlights={features.showMatchHighlights}
                       showNotes={features.showNotes}
+                      highlightCalloutId={highlightCalloutId}
+                      onCalloutActivate={onCalloutActivate}
                     />
                   ))}
                 </DisciplineGrid>

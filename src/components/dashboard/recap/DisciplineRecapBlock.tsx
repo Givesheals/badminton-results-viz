@@ -16,6 +16,8 @@ type Props = {
   showDisciplineCallouts?: boolean
   showMatchHighlights?: boolean
   showNotes?: boolean
+  highlightCalloutId?: string | null
+  onCalloutActivate?: (cardId: string) => void
 }
 
 type FixtureMatchGroup = {
@@ -132,6 +134,8 @@ export function DisciplineRecapBlock({
   showDisciplineCallouts = true,
   showMatchHighlights = true,
   showNotes = true,
+  highlightCalloutId = null,
+  onCalloutActivate,
 }: Props) {
   const style = getDisciplineStyle(recap.discipline)
   const callouts = showDisciplineCallouts ? recap.eventCallouts : []
@@ -155,7 +159,14 @@ export function DisciplineRecapBlock({
       {callouts.length > 0 && (
         <div className="mt-3 space-y-2 border-t border-ink-100/80 pt-3">
           {callouts.map((callout) => (
-            <RecapSummaryCard key={callout.id} card={callout} />
+            <RecapSummaryCard
+              key={callout.id}
+              card={callout}
+              highlighted={highlightCalloutId === callout.id}
+              onActivate={
+                onCalloutActivate ? () => onCalloutActivate(callout.id) : undefined
+              }
+            />
           ))}
         </div>
       )}

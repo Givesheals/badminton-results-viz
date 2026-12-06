@@ -59,17 +59,25 @@ export function PremiumLaunchBannerPreview() {
       </header>
 
       <div className="mx-auto max-w-[720px] space-y-3 px-2.5 py-3">
-        <div className="flex items-center gap-1.5 bg-[#F4D99A] px-2.5 py-3">
+        <div className="flex items-start gap-1.5 bg-[#F4D99A] px-2.5 py-3">
           <img src={PREMIUM_ICON} alt="" className="h-8 w-8 shrink-0" />
           <p className="@container min-w-0 flex-1 text-[15px] leading-snug">
-            {/* Break after the headline once the second sentence fits. Below that, drop "now" so it still fits on two lines. */}
+            {/*
+              Wide: break after the title once the rest fits on one line.
+              A step narrower: break before "Discover", dropping "now" only when that keeps it to two lines.
+              Narrow: one line per sentence, with "Learn more." kept whole.
+            */}
             <span className="font-semibold">
-              BadmInfo Premium is <span className="hidden @min-[250px]:inline">now </span>live!
+              BadmInfo Premium is{' '}
+              <span className="hidden @min-[216px]:inline @min-[374px]:hidden @min-[408px]:inline">now </span>
+              live!
             </span>
-            <span className="@min-[250px]:hidden"> </span>
-            <br className="hidden @min-[250px]:block" />
-            Get a tactical head start.{' '}
-            <span className="text-[#593196] underline">Learn more.</span>
+            <span className="hidden @min-[374px]:inline @min-[448px]:hidden"> </span>
+            <br className="@min-[374px]:hidden @min-[448px]:block" />
+            There's more to your game.<span className="hidden @min-[448px]:inline"> </span>
+            <br className="@min-[448px]:hidden" />
+            Discover it with premium.{' '}
+            <span className="whitespace-nowrap text-[#593196] underline">Learn more.</span>
           </p>
           <span className="shrink-0 text-xl leading-none text-[#5c5c5c]" aria-hidden>
             ×
