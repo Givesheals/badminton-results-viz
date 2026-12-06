@@ -1,8 +1,10 @@
 import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState } from 'react'
+import { OpponentNotesProvider } from '../../../context/OpponentNotesContext'
 import {
   TOUR_NOTE_BODY,
   TOUR_NOTE_TAGS,
+  TOUR_VIEWING_PLAYER,
   nextTourStep,
   previousTourStep,
   type SavedTourNote,
@@ -74,7 +76,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
   useEffect(() => {
     const pane = scrollRef.current
     if (!pane || !open) return
-    if (step !== 'companion' && step !== 'people' && step !== 'stats') return
+    if (step !== 'people' && step !== 'stats') return
 
     function onScroll() {
       if ((pane?.scrollTop ?? 0) > 24) markStepDone(step)
@@ -118,6 +120,7 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
         step={step}
         titleId={titleId}
         primaryDisabled={!stepDone[step]}
+        hidePrimary={step === 'notes' || step === 'recap'}
         onPrimary={handlePrimary}
         onBack={goBack}
         onSkip={onClose}
@@ -126,13 +129,14 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
 
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-6">
         <div className="mx-auto w-full max-w-2xl">
+          <OpponentNotesProvider playerName={TOUR_VIEWING_PLAYER}>
           {step === 'notes' && (
             <TourNotesStep
               note={note}
               onChange={setNote}
               onSave={(saved) => {
                 setNote(saved)
-                markStepDone('notes')
+                setStep('companion')
               }}
             />
           )}
@@ -140,12 +144,17 @@ export function PremiumDemoTour({ open, onClose, onSubscribe }: Props) {
             <TourCompanionStep note={note} onActivity={() => markStepDone('companion')} />
           )}
           {step === 'recap' && (
-            <TourRecapStep onOpenChemistry={() => markStepDone('recap')} />
+            <TourRecapStep
+              onOpenCallout={() => {
+                setStep('people')
+              }}
+            />
           )}
           {step === 'people' && (
             <TourPeopleStep onActivity={() => markStepDone('people')} />
           )}
           {step === 'stats' && <TourStatsStep onActivity={() => markStepDone('stats')} />}
+          </OpponentNotesProvider>
         </div>
       </div>
     </div>,

@@ -9,6 +9,7 @@ type Props = {
   step: TourStepId
   titleId: string
   primaryDisabled?: boolean
+  hidePrimary?: boolean
   onPrimary: () => void
   onBack: () => void
   onSkip: () => void
@@ -19,6 +20,7 @@ export function TourCoachDock({
   step,
   titleId,
   primaryDisabled = false,
+  hidePrimary = false,
   onPrimary,
   onBack,
   onSkip,
@@ -69,18 +71,20 @@ export function TourCoachDock({
               Skip
             </button>
           </div>
-          <button
-            type="button"
-            onClick={onPrimary}
-            disabled={primaryDisabled}
-            className={
-              primaryDisabled
-                ? 'cursor-not-allowed rounded-lg bg-ink-200 px-4 py-1.5 text-sm font-semibold text-ink-500'
-                : 'rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700'
-            }
-          >
-            {meta.continueLabel}
-          </button>
+          {hidePrimary ? null : (
+            <button
+              type="button"
+              onClick={onPrimary}
+              disabled={primaryDisabled}
+              className={
+                primaryDisabled
+                  ? 'cursor-not-allowed rounded-lg bg-ink-200 px-4 py-1.5 text-sm font-semibold text-ink-500'
+                  : 'rounded-lg bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700'
+              }
+            >
+              {meta.continueLabel}
+            </button>
+          )}
         </div>
       </div>
     </div>

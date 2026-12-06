@@ -1,12 +1,11 @@
-import { DisciplineChip } from '../../discipline/DisciplineChip'
 import { OpponentStyleNoteSection } from '../../notes/NoteTagPicker'
 import {
   TOUR_NOTE_BODY,
-  TOUR_NOTE_EXTRA_TAG,
   TOUR_NOTE_TAGS,
   TOUR_STORY,
   type SavedTourNote,
 } from '../../../lib/premiumDemoTour'
+import { formatOpponentNoteModalTitle } from '../../../lib/opponentNotes'
 
 type Props = {
   note: SavedTourNote
@@ -25,14 +24,19 @@ export function TourNotesStep({ note, onChange, onSave }: Props) {
     onSave(commit(note))
   }
 
+  const title = formatOpponentNoteModalTitle(
+    false,
+    { kind: 'opponent', name: TOUR_STORY.noteTarget },
+    TOUR_STORY.noteTarget,
+  )
+
   return (
-    <div className="card-frame flex flex-col overflow-hidden bg-white">
-      <div className="border-b border-ink-100 px-4 py-3">
-        <p className="text-sm font-semibold text-ink-900">About {TOUR_STORY.noteTarget}</p>
-        <p className="mt-0.5 text-xs text-ink-500">Open Singles · Cambridgeshire Senior Bronze</p>
+    <div className="card-frame flex flex-col overflow-hidden rounded-2xl bg-white ring-2 ring-brand-200">
+      <div className="border-b border-ink-100 px-4 py-3 sm:px-5">
+        <h2 className="text-base font-semibold text-ink-900">{title}</h2>
       </div>
 
-      <div className="space-y-3 px-4 py-3">
+      <div className="space-y-4 px-4 py-4 sm:px-5">
         <OpponentStyleNoteSection
           body={note.body}
           onBodyChange={(body) => onChange({ ...note, body })}
@@ -40,23 +44,17 @@ export function TourNotesStep({ note, onChange, onSave }: Props) {
           onSelectedChange={() => {}}
           selectedCustom={note.tags}
           onSelectedCustomChange={(tags) => onChange({ ...note, tags })}
-          playerName={null}
-          showCreateTag={false}
+          playerName={TOUR_STORY.noteTarget}
         />
-
-        {!note.tags.includes(TOUR_NOTE_EXTRA_TAG) && (
-          <p className="text-xs text-ink-500">
-            Extra tags are there if you want them. You do not need to add any.
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-ink-500">
-          <span>Applies to:</span>
-          <DisciplineChip code="OS" />
-        </div>
       </div>
 
-      <div className="flex shrink-0 justify-end gap-2 border-t border-ink-100 px-4 py-2.5">
+      <div className="flex shrink-0 justify-end gap-2 border-t border-ink-100 px-4 py-3 sm:px-5">
+        <button
+          type="button"
+          className="rounded-lg border border-ink-100 px-3 py-1.5 text-sm text-ink-700 hover:bg-ink-50"
+        >
+          Cancel
+        </button>
         <button
           type="button"
           onClick={handleSave}
