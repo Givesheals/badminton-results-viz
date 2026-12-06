@@ -3,7 +3,6 @@ import { getDisciplineStyle } from '../../../lib/disciplineStyle'
 import {
   formatDrawRoundSectionHeading,
   formatLaterOpponentProbability,
-  formatLaterRoundsAfterLine,
   formatMatchupIntelTeaser,
   groupLaterOpponentsByRound,
   laterOpponentDisplayName,
@@ -172,7 +171,7 @@ export function TourCompanionStep({ note, onActivity }: Props) {
                     See who you could meet
                   </span>
                   <span className="mt-0.5 block text-xs font-normal text-ink-500">
-                    {formatLaterRoundsAfterLine('Group C')}
+                    After the group stages
                   </span>
                 </span>
                 <ChevronIcon open={laterOpen} />
