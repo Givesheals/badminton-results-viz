@@ -294,6 +294,31 @@
   }
 }
 
+/* Tour-only: a glow that comes and goes so the click target is not a permanent border. */
+@keyframes tour-target-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(65 1 111 / 0);
+  }
+  45% {
+    box-shadow: 0 0 0 4px rgb(65 1 111 / 0.38);
+  }
+  75% {
+    box-shadow: 0 0 0 8px rgb(65 1 111 / 0);
+  }
+}
+
+@utility animate-tour-target-glow {
+  animation: tour-target-glow 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tour-target-glow {
+    animation: none;
+    box-shadow: 0 0 0 3px rgb(65 1 111 / 0.35);
+  }
+}
+
 @keyframes premium-showcase-scroll-motion {
   0%,
   1% {

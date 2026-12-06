@@ -68,7 +68,7 @@ export function TourCoachDock({
               onClick={onSkip}
               className="text-sm font-medium text-ink-500 hover:text-ink-800"
             >
-              Skip
+              {step === 'stats' ? 'No thanks' : 'Skip'}
             </button>
           </div>
           {hidePrimary ? null : (

@@ -22,7 +22,10 @@ export const TOUR_NOTE_BODY = 'Flicks a lot. Stand slightly back on receive.'
 
 export const TOUR_NOTE_TAGS = ['Flat-pace specialist', 'Smash at forehand'] as const
 
-export const TOUR_NOTE_EXTRA_TAG = 'Lefty'
+export const TOUR_NOTE_PLAYER = 'Premium demo tour'
+
+/** Extra chips shown unselected so people can try tapping a tag. */
+export const TOUR_NOTE_SUGGESTED_TAGS = ['Lefty', 'High serve', 'Slow to the net'] as const
 
 export const TOUR_COMPETITION_NAME = 'Cambridgeshire Senior Bronze July 2026'
 
@@ -41,7 +44,7 @@ export type TourCoachCopy = {
 export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   notes: {
     title: 'Record a note',
-    coach: `First, let's record a note on ${TOUR_STORY.noteTarget} ahead of the next time you play them. The note is ready - tap Save.`,
+    coach: `First, let's record a note on ${TOUR_STORY.noteTarget}. Change the text or tags if you like, or tap Save as it is.`,
     continueLabel: 'Continue',
   },
   companion: {
@@ -61,7 +64,7 @@ export const TOUR_STEP_META: Record<TourStepId, TourCoachCopy> = {
   },
   stats: {
     title: 'Stats',
-    coach: 'This is the Stats tab: the career picture behind that weekend. Have a look, then subscribe or skip.',
+    coach: 'This is the Stats tab: the career picture behind that weekend. Subscribe if you want this for your results, or tap No thanks to close.',
     continueLabel: 'Subscribe to Premium',
   },
 }
@@ -134,6 +137,7 @@ function tourMatch(
     raw: {
       Round: round,
       Discipline: 'OS',
+      'Tournament Category': 'Bronze',
       'Player Name': TOUR_VIEWING_PLAYER,
       'Opponent 1 Name': overrides.opponents,
       'Player Game 1 Score': scores.p1,
@@ -167,7 +171,8 @@ export function buildTourRecapMatches(): NormalizedMatch[] {
       opponents: TOUR_STORY.boxWin,
       outcome: 'win',
       scoreSummary: '21-15, 21-12',
-      raw: { Round: 'Group C' },
+      playerRating: 572,
+      raw: { Round: 'Group C', 'Player Rating': 572, 'Tournament Category': 'Bronze' },
     }),
     tourMatch({
       competitionName: TOUR_COMPETITION_NAME,
@@ -176,7 +181,8 @@ export function buildTourRecapMatches(): NormalizedMatch[] {
       opponents: TOUR_STORY.noteTarget,
       outcome: 'win',
       scoreSummary: '21-15, 21-18',
-      raw: { Round: 'Group C' },
+      playerRating: 576,
+      raw: { Round: 'Group C', 'Player Rating': 576, 'Tournament Category': 'Bronze' },
     }),
     tourMatch({
       competitionName: TOUR_COMPETITION_NAME,
@@ -185,7 +191,8 @@ export function buildTourRecapMatches(): NormalizedMatch[] {
       opponents: TOUR_STORY.qfLoss,
       outcome: 'loss',
       scoreSummary: '19-21, 21-18, 19-21',
-      raw: { Round: 'Quarter-final' },
+      playerRating: 575,
+      raw: { Round: 'Quarter-final', 'Player Rating': 575, 'Tournament Category': 'Bronze' },
     }),
   ]
 }
@@ -199,6 +206,8 @@ export function buildTourRecap(): TournamentRecap {
 
   return {
     ...recap,
+    countyProgram: null,
+    tournamentCategoryLabel: 'Bronze',
     eventSummaries: [
       {
         id: TOUR_NEMESIS_CALLOUT_ID,

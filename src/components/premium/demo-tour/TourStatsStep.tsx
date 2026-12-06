@@ -3,7 +3,6 @@ import { useDataset } from '../../../context/DatasetContext'
 import { DashboardNavigationProvider } from '../../../context/DashboardNavigationContext'
 import { buildFilterOptions } from '../../../lib/filterMatches'
 import { normalizeDataset } from '../../../lib/matchHistory'
-import { CategoryMilestonesSection } from '../../charts/CategoryMilestonesSection'
 import { MatchesByDisciplineSection } from '../../charts/MatchesByDisciplineSection'
 import { ResultsOverTimeSection } from '../../charts/ResultsOverTimeSection'
 import { TournamentProgressionSection } from '../../charts/TournamentProgressionSection'
@@ -43,7 +42,6 @@ export function TourStatsStep({ onActivity }: { onActivity: () => void }) {
         <SummarySection {...sectionProps} />
         <ResultsOverTimeSection {...sectionProps} />
         <MatchesByDisciplineSection {...sectionProps} />
-        <CategoryMilestonesSection {...sectionProps} />
         <TournamentProgressionSection {...sectionProps} showBuildStagePicker={false} />
         <PlayerProfileSection allMatches={allMatches} />
       </div>

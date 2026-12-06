@@ -1,6 +1,9 @@
 import { OpponentStyleNoteSection } from '../../notes/NoteTagPicker'
+import { ensureScoutingChipLibrary, rememberCustomTag } from '../../../lib/customNoteTags'
 import {
   TOUR_NOTE_BODY,
+  TOUR_NOTE_PLAYER,
+  TOUR_NOTE_SUGGESTED_TAGS,
   TOUR_NOTE_TAGS,
   TOUR_STORY,
   type SavedTourNote,
@@ -14,6 +17,11 @@ type Props = {
 }
 
 export function TourNotesStep({ note, onChange, onSave }: Props) {
+  ensureScoutingChipLibrary(TOUR_NOTE_PLAYER)
+  for (const tag of TOUR_NOTE_SUGGESTED_TAGS) {
+    rememberCustomTag(TOUR_NOTE_PLAYER, 'opponentStyles', tag)
+  }
+
   function commit(next: SavedTourNote) {
     const tags = next.tags.length > 0 ? next.tags : [...TOUR_NOTE_TAGS]
     const text = next.body.trim() || TOUR_NOTE_BODY
@@ -44,7 +52,7 @@ export function TourNotesStep({ note, onChange, onSave }: Props) {
           onSelectedChange={() => {}}
           selectedCustom={note.tags}
           onSelectedCustomChange={(tags) => onChange({ ...note, tags })}
-          playerName={TOUR_STORY.noteTarget}
+          playerName={TOUR_NOTE_PLAYER}
         />
       </div>
 

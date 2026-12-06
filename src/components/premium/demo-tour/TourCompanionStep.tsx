@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { getDisciplineStyle } from '../../../lib/disciplineStyle'
 import {
+  formatDrawRoundSectionHeading,
   formatLaterOpponentProbability,
   formatLaterRoundsAfterLine,
   formatMatchupIntelTeaser,
@@ -53,6 +54,8 @@ export function TourCompanionStep({ note, onActivity }: Props) {
   const [laterOpen, setLaterOpen] = useState(false)
   const disciplineStyle = getDisciplineStyle('OS')
   const teaser = formatMatchupIntelTeaser(1, 0)
+  const playedHeading = formatDrawRoundSectionHeading('Group C', 'played')
+  const nextHeading = formatDrawRoundSectionHeading('Group C', 'up-next')
 
   const laterOpponents = useMemo(() => {
     const competitions = getDrawScoutPreviewCompetitions()
@@ -72,10 +75,18 @@ export function TourCompanionStep({ note, onActivity }: Props) {
     customOpponentStyles: note.tags,
   })
 
-  const matchup: DrawMatchup = {
+  const simon = tourPlayer(TOUR_VIEWING_PLAYER, 572)
+  const playedMatchup: DrawMatchup = {
+    id: 'tour-os-owen',
+    roundLabel: 'Group C',
+    yourSide: [simon],
+    opponentSide: [tourPlayer(TOUR_STORY.boxWin, 536)],
+    result: { outcome: 'win', scoreSummary: '21-15, 21-12' },
+  }
+  const nextMatchup: DrawMatchup = {
     id: 'tour-os-theo',
     roundLabel: 'Group C',
-    yourSide: [tourPlayer(TOUR_VIEWING_PLAYER, 572)],
+    yourSide: [simon],
     opponentSide: [tourPlayer(TOUR_STORY.noteTarget, 555)],
   }
 
@@ -102,12 +113,21 @@ export function TourCompanionStep({ note, onActivity }: Props) {
           </span>
         </div>
 
+        <div className="mt-3">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-ink-400">
+            {playedHeading.title}
+          </p>
+          <div className="mt-1">
+            <DrawMatchupRow matchup={playedMatchup} disciplineCode="OS" compactResult />
+          </div>
+        </div>
+
         <div className="mt-4">
           <p className="mb-1.5 text-sm font-semibold tracking-tight text-ink-900">
-            Next · Group C
+            {nextHeading.title}
           </p>
           <DrawMatchupRow
-            matchup={matchup}
+            matchup={nextMatchup}
             disciplineCode="OS"
             expandable={
               teaser == null
@@ -137,7 +157,7 @@ export function TourCompanionStep({ note, onActivity }: Props) {
           <p className="mb-1.5 text-sm font-semibold tracking-tight text-ink-900">Later rounds</p>
           <div
             className={`overflow-hidden rounded-xl border border-ink-100 bg-white shadow-sm ${
-              laterOpen ? '' : 'ring-2 ring-brand-400 ring-offset-2'
+              laterOpen ? '' : 'animate-tour-target-glow'
             }`}
           >
             <div className={`rounded-r border-l-4 ${disciplineStyle.borderClass}`}>
